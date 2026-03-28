@@ -1,5 +1,5 @@
 const RESEND_API = 'https://api.resend.com/emails';
-const FROM = 'CreatorBrain <noreply@creatorbrain.com>';
+const FROM = 'CreatorBrain <noreply@creatorbrain.online>';
 
 async function sendEmail(to: string, subject: string, html: string) {
   const res = await fetch(RESEND_API, {
@@ -54,7 +54,7 @@ export async function sendAccountSuspendedEmail(email: string, name: string, rea
       <h2 style="color:#f04060;margin-bottom:8px">Your account has been suspended</h2>
       <p style="color:#9090c0;margin-bottom:16px">Hi ${name}, your CreatorBrain account has been temporarily suspended.</p>
       ${reason ? `<p style="color:#9090c0">Reason: ${reason}</p>` : ''}
-      <p style="color:#9090c0">Contact <a href="mailto:support@creatorbrain.com" style="color:#a78bfa">support@creatorbrain.com</a> if you believe this is an error.</p>
+      <p style="color:#9090c0">Contact <a href="mailto:support@creatorbrain.online" style="color:#a78bfa">support@creatorbrain.online</a> if you believe this is an error.</p>
     </div>
   `;
   return sendEmail(email, '⚠️ CreatorBrain — Account Suspended', html);

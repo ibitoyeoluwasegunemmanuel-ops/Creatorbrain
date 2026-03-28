@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
 
+export const dynamic = 'force-dynamic';
 export const runtime = 'edge';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -15,7 +16,6 @@ export async function POST(req: NextRequest) {
     }
 
     const fullPrompt = `Style: ${style}. Aspect Ratio: ${ratio}. Description: ${prompt}`;
-
     console.log('>>> Generating image with DALL-E 3:', fullPrompt);
 
     const response = await openai.images.generate({
@@ -33,22 +33,25 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
-    const { data: { user } } = await supabaseAdmin.auth.getUser(req.headers.get('Authorization')?.split(' ')[1] || '');
-    if (user) {
-      await Promise.all([
-        supabaseAdmin.from('activity_log').insert({ 
-          user_id: user.id, 
-          action: 'image_generated', 
-          details: { prompt, style } 
-        }),
-        supabaseAdmin.from('content').insert({
-          user_id: user.id,
-          type: 'image',
-          title: prompt.slice(0, 50),
-          url: imageUrl,
-          status: 'live'
-        })
-      ]);
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader) {
+      const { data: { user } } = await supabaseAdmin.auth.getUser(authHeader.split(' ')[1]);
+      if (user) {
+        await Promise.all([
+          supabaseAdmin.from('activity_log').insert({ 
+            user_id: user.id, 
+            action: 'image_generated', 
+            details: { prompt, style } 
+          }),
+          supabaseAdmin.from('content').insert({
+            user_id: user.id,
+            type: 'image',
+            title: prompt.slice(0, 50),
+            url: imageUrl,
+            status: 'live'
+          })
+        ]);
+      }
     }
 
     return NextResponse.json({ success: true, url: imageUrl });

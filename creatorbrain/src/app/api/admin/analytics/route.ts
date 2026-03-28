@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { adminGuard } from '@/lib/admin-guard';
 
+export const dynamic = 'force-dynamic';
+
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -12,8 +14,7 @@ export async function GET(req: NextRequest) {
   if ('error' in guard) return guard.error;
 
   const today = new Date().toISOString().split('T')[0];
-  
-  // 📈 Parallel fetch for performance
+
   const [
     usersResult, 
     contentResult, 

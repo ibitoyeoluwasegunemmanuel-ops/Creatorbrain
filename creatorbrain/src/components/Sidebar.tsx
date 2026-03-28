@@ -21,7 +21,7 @@ export default function Sidebar({ open, onToggle, active, onNavigate }: Props) {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    setCoins(getCoins());
+    getCoins().then(val => setCoins(val));
   }, []);
 
   const signOut = async () => { await supabase.auth.signOut(); router.push('/login'); };
