@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CreatorBrain — AI Content Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;--bg4:#1c1c28;
+--border:#ffffff14;--border2:#ffffff22;
+--text:#f0f0f8;--text2:#9898b8;--text3:#5a5a7a;
+--purple:#8b5cf6;--purple2:#7c3aed;--purple3:#6d28d9;
+--purple-glow:rgba(139,92,246,0.15);
+--cyan:#22d3ee;--cyan2:#0891b2;
+--green:#10b981;--red:#ef4444;--amber:#f59e0b;
+--radius:10px;--radius2:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* LAYOUT */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .25s}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--purple),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.logo-badge{font-size:9px;background:var(--purple);color:#fff;padding:2px 6px;border-radius:20px;margin-left:4px;font-weight:600}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section{margin-bottom:20px}
+.nav-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:0 10px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{background:var(--purple-glow);color:var(--purple);border:1px solid rgba(139,92,246,.2)}
+.nav-item .ni{font-size:16px;width:20px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--purple);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;background:var(--bg3);cursor:pointer}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.user-info{flex:1}
+.user-name{font-size:12px;font-weight:600}
+.user-plan{font-size:10px;color:var(--purple)}
+
+.main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:56px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:15px;font-weight:600;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;text-decoration:none}
+.btn-primary{background:var(--purple);color:#fff}
+.btn-primary:hover{background:var(--purple2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg4);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.credits-pill{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2)}
+.credits-num{color:var(--purple);font-weight:600}
+.page{flex:1;padding:28px 32px;display:none}
+.page.active{display:block}
+
+/* LANDING PAGE */
+.landing-hero{text-align:center;padding:60px 40px;max-width:800px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--purple-glow);border:1px solid rgba(139,92,246,.3);color:var(--purple);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;margin-bottom:24px}
+.hero-h1{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;background:linear-gradient(135deg,var(--text) 40%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:18px;color:var(--text2);max-width:580px;margin:0 auto 36px;line-height:1.7}
+.hero-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px;text-align:left}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px}
+.feature-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.feature-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.feature-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.pipeline-viz{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:28px;margin-top:24px}
+.pipeline-steps{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}
+.pipeline-step{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px}
+.step-dot{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+.step-arrow{color:var(--text3);font-size:18px;padding:0 4px}
+.step-label{font-size:11px;color:var(--text2);font-weight:500;text-align:center;max-width:70px}
+
+/* DASHBOARD */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px}
+.stat-label{font-size:12px;color:var(--text3);margin-bottom:6px;font-weight:500}
+.stat-num{font-size:28px;font-weight:700;margin-bottom:4px;line-height:1}
+.stat-change{font-size:12px;display:flex;align-items:center;gap:4px}
+.stat-up{color:var(--green)}
+.stat-down{color:var(--red)}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.activity-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.activity-text{flex:1}
+.activity-title{font-size:13px;font-weight:500}
+.activity-time{font-size:11px;color:var(--text3)}
+.activity-badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-purple{background:var(--purple-glow);color:var(--purple)}
+.badge-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.badge-blue{background:rgba(34,211,238,.1);color:var(--cyan)}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.qa-btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .15s;text-align:left}
+.qa-btn:hover{border-color:var(--purple);background:var(--purple-glow)}
+.qa-icon{font-size:20px;margin-bottom:6px}
+.qa-label{font-size:12px;font-weight:600;color:var(--text)}
+.qa-desc{font-size:11px;color:var(--text3)}
+
+/* MINI CHART */
+.mini-chart{height:80px;display:flex;align-items:flex-end;gap:4px;padding-top:8px}
+.bar{flex:1;border-radius:3px 3px 0 0;background:var(--purple);opacity:.4;transition:opacity .2s}
+.bar.active,.bar:hover{opacity:1}
+.bar-today{background:var(--cyan)}
+
+/* AI CHAT */
+.chat-shell{display:flex;height:calc(100vh - 56px);overflow:hidden}
+.chat-sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.mode-selector{display:flex;flex-direction:column;gap:6px}
+.mode-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.mode-btn:hover{background:var(--bg4)}
+.mode-btn.active{background:var(--purple-glow);border-color:rgba(139,92,246,.3)}
+.mode-icon{font-size:18px;width:22px}
+.mode-label{font-size:12px;font-weight:600}
+.mode-desc{font-size:10px;color:var(--text3);margin-top:1px}
+.chat-main{flex:1;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:24px 32px;display:flex;flex-direction:column;gap:20px}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.msg{display:flex;gap:14px;max-width:780px}
+.msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.msg-ai-avatar{background:linear-gradient(135deg,var(--purple),var(--cyan))}
+.msg-user-avatar{background:var(--bg4);border:1px solid var(--border2);color:var(--text2)}
+.msg-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.7;max-width:620px}
+.msg.user .msg-bubble{background:var(--purple-glow);border-color:rgba(139,92,246,.25)}
+.msg-bubble h3{font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.msg-bubble ul{padding-left:18px;margin:8px 0}
+.msg-bubble li{margin-bottom:4px}
+.msg-bubble strong{color:var(--text);font-weight:600}
+.msg-bubble code{background:var(--bg4);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:12px}
+.msg-bubble p{margin-bottom:8px}
+.msg-bubble p:last-child{margin-bottom:0}
+.msg-actions{display:flex;gap:8px;margin-top:10px}
+.msg-action{background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--text2);cursor:pointer;transition:all .15s}
+.msg-action:hover{border-color:var(--purple);color:var(--purple)}
+.thinking{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--text2)}
+.dot-pulse{display:flex;gap:4px}
+.dot-pulse span{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse .8s ease-in-out infinite}
+.dot-pulse span:nth-child(2){animation-delay:.2s}
+.dot-pulse span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.chat-input-area{padding:16px 32px;border-top:1px solid var(--border);background:var(--bg2)}
+.chat-input-wrap{display:flex;gap:10px;align-items:flex-end;background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:12px 16px}
+.chat-input-wrap:focus-within{border-color:var(--purple)}
+.chat-textarea{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px;resize:none;line-height:1.6;max-height:160px;min-height:22px}
+.chat-textarea::placeholder{color:var(--text3)}
+.send-btn{width:36px;height:36px;border-radius:8px;background:var(--purple);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0;transition:all .15s}
+.send-btn:hover{background:var(--purple2)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.suggested-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.prompt-chip{background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.prompt-chip:hover{border-color:var(--purple);color:var(--purple)}
+
+/* VIDEO CREATOR */
+.video-pipeline{display:flex;flex-direction:column;gap:0}
+.pipeline-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.step-indicators{display:flex;gap:0}
+.step-ind{display:flex;align-items:center}
+.step-num{width:32px;height:32px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text3);transition:all .3s}
+.step-num.done{background:var(--green);border-color:var(--green);color:#fff}
+.step-num.current{background:var(--purple);border-color:var(--purple);color:#fff}
+.step-connector{width:40px;height:2px;background:var(--border);margin:0 4px}
+.step-connector.done{background:var(--green)}
+.vid-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;display:none}
+.vid-section.active{display:block}
+.vid-section-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.vid-section-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.form-group{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:.2px}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;outline:none;transition:border .15s}
+.form-input:focus{border-color:var(--purple)}
+.form-textarea{min-height:100px;resize:vertical;line-height:1.6}
+.form-select{appearance:none;cursor:pointer}
+.option-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.option-card{background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;text-align:center}
+.option-card:hover{border-color:var(--border2)}
+.option-card.selected{border-color:var(--purple);background:var(--purple-glow)}
+.option-card .oc-icon{font-size:28px;margin-bottom:8px}
+.option-card .oc-label{font-size:12px;font-weight:600}
+.option-card .oc-desc{font-size:10px;color:var(--text3);margin-top:2px}
+.progress-wrap{margin:16px 0}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:3px;transition:width .5s}
+.script-output{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:13px;line-height:1.8;white-space:pre-line}
+.scene-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.scene-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.scene-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.scene-body{padding:10px 12px}
+.scene-num{font-size:10px;color:var(--text3);font-weight:600}
+.scene-desc{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5}
+.render-preview{background:var(--bg3);border:1px solid var(--border);border-radius:12px;height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.render-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.8));border-radius:12px}
+.render-controls{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;z-index:2}
+.r-btn{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;transition:all .15s}
+.r-btn.play{background:var(--purple);border-color:var(--purple);width:56px;height:56px;font-size:22px}
+.r-btn:hover{background:rgba(255,255,255,.2)}
+.export-options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.export-opt{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .15s}
+.export-opt:hover{border-color:var(--purple)}
+.export-opt .eo-icon{font-size:24px;margin-bottom:6px}
+.export-opt .eo-title{font-size:12px;font-weight:600}
+.export-opt .eo-sub{font-size:10px;color:var(--text3)}
+
+/* CONTENT LIBRARY */
+.library-filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{background:var(--purple-glow);border-color:rgba(139,92,246,.3);color:var(--purple)}
+.content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.content-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer;transition:all .2s}
+.content-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.content-thumb{height:140px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.content-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;gap:10px}
+.content-card:hover .content-overlay{display:flex}
+.content-body{padding:14px}
+.content-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.content-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text3)}
+.content-stats{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.content-stat{font-size:11px;color:var(--text3)}
+.content-stat span{color:var(--text);font-weight:600}
+
+/* SCHEDULER */
+.scheduler-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-header{font-size:11px;font-weight:600;color:var(--text3);text-align:center;padding:6px}
+.cal-day{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 6px;min-height:70px;cursor:pointer;transition:all .15s;font-size:11px}
+.cal-day:hover{border-color:var(--border2)}
+.cal-day.today{border-color:var(--purple);background:var(--purple-glow)}
+.cal-day-num{font-weight:600;margin-bottom:4px;font-size:12px}
+.cal-post{font-size:9px;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scheduled-list{display:flex;flex-direction:column;gap:10px}
+.sched-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
+.sched-platform{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:6px}
+.sched-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.sched-time{font-size:11px;color:var(--text3)}
+.platform-icon{font-size:14px}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 2fr;gap:24px}
+.settings-nav{display:flex;flex-direction:column;gap:4px}
+.settings-nav-item{padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s}
+.settings-nav-item:hover{background:var(--bg4)}
+.settings-nav-item.active{background:var(--purple-glow);color:var(--purple)}
+.settings-section{display:none}
+.settings-section.active{display:block}
+.settings-h{font-size:17px;font-weight:700;margin-bottom:4px}
+.settings-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.plan-card{background:var(--bg3);border:2px solid var(--border);border-radius:var(--radius2);padding:20px;position:relative}
+.plan-card.popular{border-color:var(--purple)}
+.plan-popular{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-size:10px;padding:3px 12px;border-radius:20px;font-weight:700;white-space:nowrap}
+.plan-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.plan-price{font-size:28px;font-weight:800;margin:12px 0 4px;line-height:1}
+.plan-price span{font-size:13px;color:var(--text3);font-weight:400}
+.plan-features{list-style:none;margin:16px 0;display:flex;flex-direction:column;gap:8px}
+.plan-features li{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.plan-features li::before{content:"✓";color:var(--green);font-weight:700}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-info .ti-label{font-size:13px;font-weight:500}
+.toggle-info .ti-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.toggle{width:40px;height:22px;background:var(--bg4);border-radius:11px;cursor:pointer;position:relative;transition:background .2s;border:1px solid var(--border2);flex-shrink:0}
+.toggle.on{background:var(--purple)}
+.toggle::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s}
+.toggle.on::after{transform:translateX(18px)}
+.api-key-row{display:flex;gap:8px;margin-bottom:10px}
+.api-key-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;outline:none;font-family:monospace}
+
+/* ARCHITECTURE DOC */
+.arch-doc{max-width:900px}
+.arch-section{margin-bottom:40px}
+.arch-h{font-size:22px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.arch-sub{font-size:14px;color:var(--text2);margin-bottom:20px}
+.arch-badge{font-size:11px;background:var(--purple-glow);border:1px solid rgba(139,92,246,.3);color:var(--purple);padding:3px 10px;border-radius:20px;font-weight:600}
+.code-block{background:#0d0d1a;border:1px solid var(--border);border-radius:10px;padding:20px;font-family:'Courier New',monospace;font-size:12px;line-height:1.8;overflow-x:auto;margin:12px 0}
+.code-block .keyword{color:#c084fc}
+.code-block .string{color:#86efac}
+.code-block .comment{color:#4a4a7a}
+.code-block .type{color:#67e8f9}
+.code-block .num{color:#fb923c}
+.schema-table{width:100%;border-collapse:collapse;font-size:12px}
+.schema-table th{background:var(--bg3);color:var(--text2);padding:8px 12px;text-align:left;font-weight:600;border:1px solid var(--border)}
+.schema-table td{padding:8px 12px;border:1px solid var(--border);vertical-align:top}
+.schema-table tr:hover td{background:var(--bg3)}
+.col-type{color:var(--cyan);font-family:monospace}
+.col-pk{color:var(--amber);font-size:10px;font-weight:700}
+.col-fk{color:var(--purple);font-size:10px;font-weight:700}
+.endpoint-list{display:flex;flex-direction:column;gap:10px}
+.endpoint{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.endpoint-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.method{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;font-family:monospace}
+.method-get{background:rgba(16,185,129,.15);color:var(--green)}
+.method-post{background:var(--purple-glow);color:var(--purple)}
+.method-del{background:rgba(239,68,68,.15);color:var(--red)}
+.endpoint-path{font-family:monospace;font-size:13px;font-weight:600}
+.endpoint-desc{font-size:12px;color:var(--text2)}
+.mvp-phases{display:flex;flex-direction:column;gap:12px}
+.phase{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--purple);border-radius:0 10px 10px 0;padding:16px 20px}
+.phase-title{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.phase-week{font-size:10px;background:var(--bg4);color:var(--text3);padding:2px 8px;border-radius:20px}
+.phase-tasks{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.phase-task{font-size:12px;color:var(--text2);display:flex;align-items:flex-start;gap:6px}
+.phase-task::before{content:"→";color:var(--purple);flex-shrink:0;margin-top:1px}
+
+/* UTILS */
+.flex{display:flex}.items-center{align-items:center}.gap-8{gap:8px}.gap-12{gap:12px}.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}.text-muted{color:var(--text2)}.text-sm{font-size:12px}.font-bold{font-weight:700}.w-full{width:100%}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-title{font-size:18px;font-weight:700}
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%)}
+.main{margin-left:0}
+.stat-grid{grid-template-columns:repeat(2,1fr)}
+.dash-grid,.scheduler-grid,.settings-grid{grid-template-columns:1fr}
+.feature-grid,.content-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+.glow-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:glowpulse 2s infinite}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 4px var(--green)}50%{box-shadow:0 0 12px var(--green)}}
+.api-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+
+/* Loading animation */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.shimmer{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200%;animation:shimmer 1.5s infinite}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🧠</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="logo-text">CreatorBrain</span>
+          <span class="logo-badge">AI</span>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:1px">Content Intelligence</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Platform</div>
+      <button class="nav-item" onclick="showPage('landing')">
+        <span class="ni">🚀</span> Overview
+      </button>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="ni">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('chat')">
+        <span class="ni">🧠</span> AI Brain
+        <span class="badge">Live</span>
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Content Engine</div>
+      <button class="nav-item" onclick="showPage('video')">
+        <span class="ni">🎬</span> Video Creator
+      </button>
+      <button class="nav-item" onclick="showPage('library')">
+        <span class="ni">📚</span> Content Library
+      </button>
+      <button class="nav-item" onclick="showPage('scheduler')">
+        <span class="ni">📅</span> Social Scheduler
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Architecture</div>
+      <button class="nav-item" onclick="showPage('arch')">
+        <span class="ni">🏗️</span> System Design
+      </button>
+      <button class="nav-item" onclick="showPage('db')">
+        <span class="ni">🗄️</span> Database Schema
+      </button>
+      <button class="nav-item" onclick="showPage('api')">
+        <span class="ni">⚡</span> API Endpoints
+      </button>
+      <button class="nav-item" onclick="showPage('mvp')">
+        <span class="ni">📋</span> MVP Build Plan
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Account</div>
+      <button class="nav-item" onclick="showPage('settings')">
+        <span class="ni">⚙️</span> Settings
+      </button>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">John Doe</div>
+        <div class="user-plan">✦ Premium Plan</div>
+      </div>
+      <div style="font-size:18px;color:var(--text3)">›</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="api-status">
+        <div class="glow-dot"></div>
+        AI Online
+      </div>
+      <div class="credits-pill">
+        🎬 <span class="credits-num">248</span> video credits
+      </div>
+      <div class="credits-pill">
+        🖼️ <span class="credits-num">1,240</span> image credits
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('video')">+ Create</button>
+    </div>
+  </div>
+
+  <!-- =================== LANDING =================== -->
+  <div class="page" id="page-landing">
+    <div class="landing-hero">
+      <div class="hero-badge">🧠 The Creator Brain — Production AI Platform</div>
+      <h1 class="hero-h1">Your AI-Powered<br>Content Empire</h1>
+      <p class="hero-sub">From idea to viral content in minutes. Script → Visuals → Video → Auto-post to every platform. All powered by a single AI brain.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="showPage('chat')" style="padding:12px 28px;font-size:15px">Talk to the AI Brain →</button>
+        <button class="btn btn-ghost" onclick="showPage('video')" style="padding:12px 28px;font-size:15px">Create a Video</button>
+      </div>
+    </div>
+    <div style="max-width:900px;margin:0 auto;padding:0 40px">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px">Full Content Pipeline</div>
+      </div>
+      <div class="pipeline-viz">
+        <div class="pipeline-steps">
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(139,92,246,.2);color:var(--purple)">💡</div><div class="step-label">Idea Input</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(34,211,238,.1);color:var(--cyan)">📝</div><div class="step-label">Script Gen</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(16,185,129,.1);color:var(--green)">🎭</div><div class="step-label">Scene Break</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(245,158,11,.1);color:var(--amber)">🎨</div><div class="step-label">Visual Gen</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(239,68,68,.1);color:var(--red)">🎙️</div><div class="step-label">Voice AI</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(139,92,246,.2);color:var(--purple)">🎬</div><div class="step-label">Video Render</div></div>
+          <div class="step-arrow">→</div>
+          <div class="pipeline-step"><div class="step-dot" style="background:rgba(34,211,238,.1);color:var(--cyan)">📤</div><div class="step-label">Auto Publish</div></div>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:var(--purple-glow)">🧠</div>
+          <div class="feature-title">AI Creator Brain</div>
+          <div class="feature-desc">3 intelligence modes: General AI, Creator Mode, and Builder Mode. Context-aware memory across all sessions.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(34,211,238,.1)">🎬</div>
+          <div class="feature-title">Cinematic Video Engine</div>
+          <div class="feature-desc">Photorealistic, Netflix-quality video generation. Supports 30s to 60min+ content with scene continuity.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(16,185,129,.1)">📤</div>
+          <div class="feature-title">Social Media Autopilot</div>
+          <div class="feature-desc">Auto-post to TikTok, Instagram, YouTube. Viral hook scoring, caption gen, optimal timing engine.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(245,158,11,.1)">📈</div>
+          <div class="feature-title">Trend Intelligence</div>
+          <div class="feature-desc">Real-time trend detection. "What should I create today?" — daily AI-powered content recommendations.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(239,68,68,.1)">🎙️</div>
+          <div class="feature-title">Voice Cloning</div>
+          <div class="feature-desc">Natural, emotional narration via ElevenLabs integration. Multiple voice personas with custom tone settings.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(139,92,246,.2)">⚡</div>
+          <div class="feature-title">Production-Ready SaaS</div>
+          <div class="feature-desc">Full subscription system, usage credits, team workspaces, API access. Scales to 100k+ users.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== DASHBOARD =================== -->
+  <div class="page active" id="page-dashboard">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Good morning, John 👋</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">Your content engine has been busy. Here's today's summary.</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('chat')">🧠 Ask AI what to create →</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Videos Created</div>
+        <div class="stat-num" style="color:var(--purple)">147</div>
+        <div class="stat-change stat-up">↑ 23% this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Views</div>
+        <div class="stat-num" style="color:var(--cyan)">2.4M</div>
+        <div class="stat-change stat-up">↑ 41% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Subscribers</div>
+        <div class="stat-num" style="color:var(--green)">18,420</div>
+        <div class="stat-change stat-up">↑ 8.2% this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Credits Used</div>
+        <div class="stat-num" style="color:var(--amber)">3,752</div>
+        <div class="stat-change" style="color:var(--text3)">of 5,000 monthly</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-title">Content Performance <span class="badge-green" style="font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600">Last 7 days</span></div>
+          <div class="mini-chart">
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:50%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar bar-today active" style="height:100%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text3)">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span style="color:var(--cyan)">Today</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Activity</div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(139,92,246,.15)">🎬</div>
+            <div class="activity-text">
+              <div class="activity-title">Video rendered: "5 AI Tools for Passive Income"</div>
+              <div class="activity-time">2 hours ago · 4:32 min · 720p</div>
+            </div>
+            <div class="activity-badge badge-green">Published</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(34,211,238,.1)">📝</div>
+            <div class="activity-text">
+              <div class="activity-title">Script generated: "How Nigerians Can Build Wealth with AI"</div>
+              <div class="activity-time">5 hours ago · 1,240 words</div>
+            </div>
+            <div class="activity-badge badge-purple">Draft</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(245,158,11,.1)">📅</div>
+            <div class="activity-text">
+              <div class="activity-title">Scheduled: Instagram Reel + TikTok post</div>
+              <div class="activity-time">Tomorrow 9:00 AM · Auto-optimized timing</div>
+            </div>
+            <div class="activity-badge badge-amber">Scheduled</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(16,185,129,.1)">📈</div>
+            <div class="activity-text">
+              <div class="activity-title">Trend Alert: "AI Side Hustle" — 240% spike</div>
+              <div class="activity-time">Just now · Nigeria + US markets</div>
+            </div>
+            <div class="activity-badge badge-blue">Trending</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div class="quick-actions">
+            <div class="qa-btn" onclick="showPage('chat')">
+              <div class="qa-icon">🧠</div>
+              <div class="qa-label">Ask AI Brain</div>
+              <div class="qa-desc">Ideas, advice, trends</div>
+            </div>
+            <div class="qa-btn" onclick="showPage('video')">
+              <div class="qa-icon">🎬</div>
+              <div class="qa-label">New Video</div>
+              <div class="qa-desc">Full pipeline</div>
+            </div>
+            <div class="qa-btn" onclick="showPage('scheduler')">
+              <div class="qa-icon">📅</div>
+              <div class="qa-label">Schedule Post</div>
+              <div class="qa-desc">All platforms</div>
+            </div>
+            <div class="qa-btn" onclick="showPage('library')">
+              <div class="qa-icon">📚</div>
+              <div class="qa-label">Content Library</div>
+              <div class="qa-desc">Manage assets</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Today's AI Recommendations</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+            <div style="padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+              <div style="color:var(--amber);font-weight:700;font-size:10px;margin-bottom:3px">🔥 TRENDING NOW</div>
+              <div style="color:var(--text);font-weight:600">"AI Tools that pay you in 2025"</div>
+              <div style="color:var(--text2);margin-top:2px">High-demand. 480k searches. Low competition.</div>
+            </div>
+            <div style="padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+              <div style="color:var(--purple);font-weight:700;font-size:10px;margin-bottom:3px">⚡ QUICK WIN</div>
+              <div style="color:var(--text);font-weight:600">"My morning routine as an AI creator"</div>
+              <div style="color:var(--text2);margin-top:2px">Low effort. High relatability score: 94%</div>
+            </div>
+            <div style="padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+              <div style="color:var(--cyan);font-weight:700;font-size:10px;margin-bottom:3px">💰 HIGH VALUE</div>
+              <div style="color:var(--text);font-weight:600">"How I make ₦500k/month faceless"</div>
+              <div style="color:var(--text2);margin-top:2px">Viral potential: 89%. Best for Nigeria market.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Platform Performance</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:18px">📱</span>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>TikTok</span><span style="color:var(--green)">1.2M views</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:18px">📸</span>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Instagram</span><span style="color:var(--green)">842K views</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:55%"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:18px">▶️</span>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>YouTube</span><span style="color:var(--green)">398K views</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:26%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== CHAT =================== -->
+  <div class="page" id="page-chat" style="padding:0">
+    <div class="chat-shell">
+      <div class="chat-sidebar">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:0 4px;margin-bottom:8px">AI Mode</div>
+        <div class="mode-selector">
+          <div class="mode-btn active" onclick="setMode('chat',this)">
+            <div class="mode-icon">💬</div>
+            <div>
+              <div class="mode-label">Chat Mode</div>
+              <div class="mode-desc">General AI assistant</div>
+            </div>
+          </div>
+          <div class="mode-btn" onclick="setMode('creator',this)">
+            <div class="mode-icon">🎬</div>
+            <div>
+              <div class="mode-label">Creator Mode</div>
+              <div class="mode-desc">Content generation</div>
+            </div>
+          </div>
+          <div class="mode-btn" onclick="setMode('builder',this)">
+            <div class="mode-icon">🚀</div>
+            <div>
+              <div class="mode-label">Builder Mode</div>
+              <div class="mode-desc">Startup & app guidance</div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:0 4px;margin-bottom:8px">Context</div>
+        <div style="font-size:12px;color:var(--text2);padding:0 4px">
+          <div style="margin-bottom:8px"><span style="color:var(--text3)">Niche:</span> AI / Tech</div>
+          <div style="margin-bottom:8px"><span style="color:var(--text3)">Tone:</span> Casual, Direct</div>
+          <div style="margin-bottom:8px"><span style="color:var(--text3)">Market:</span> Nigeria, Global</div>
+          <div><span style="color:var(--text3)">Goal:</span> Faceless income</div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:0 4px;margin-bottom:8px">History</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="font-size:12px;color:var(--text2);padding:7px 10px;border-radius:6px;cursor:pointer;background:var(--bg3);border:1px solid var(--border)">AI business ideas</div>
+          <div style="font-size:12px;color:var(--text2);padding:7px 10px;border-radius:6px;cursor:pointer">Video script help</div>
+          <div style="font-size:12px;color:var(--text2);padding:7px 10px;border-radius:6px;cursor:pointer">TikTok growth strategy</div>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg">
+            <div class="msg-avatar msg-ai-avatar">🧠</div>
+            <div>
+              <div class="msg-bubble">
+                <strong>CreatorBrain AI — Chat Mode</strong>
+                <p style="margin-top:6px">Hello! I'm your AI Creator Brain — powered by Claude. I operate in 3 modes:</p>
+                <ul>
+                  <li><strong>Chat Mode</strong> — General questions, trends, advice, news</li>
+                  <li><strong>Creator Mode</strong> — Scripts, content ideas, viral strategies</li>
+                  <li><strong>Builder Mode</strong> — App ideas, startup strategy, technical guidance</li>
+                </ul>
+                <p>I have full context of your niche (AI/Tech), your market (Nigeria + Global), and your goal (faceless income). What would you like to work on today?</p>
+                <div class="msg-actions">
+                  <button class="msg-action" onclick="insertPrompt('What should I create today?')">What to create today?</button>
+                  <button class="msg-action" onclick="insertPrompt('Give me 5 viral video ideas for AI and tech niche targeting Nigeria')">Viral ideas</button>
+                  <button class="msg-action" onclick="insertPrompt('Write me a full video script about how to make money with AI in 2025 — make it emotional and cinematic')">Write a script</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="suggested-prompts" id="suggested-prompts">
+            <div class="prompt-chip" onclick="insertPrompt('What should I create today?')">What should I create today?</div>
+            <div class="prompt-chip" onclick="insertPrompt('Generate a viral YouTube script about AI income in Nigeria')">YouTube script</div>
+            <div class="prompt-chip" onclick="insertPrompt('Give me trending hashtags for AI content on TikTok')">Trending hashtags</div>
+            <div class="prompt-chip" onclick="insertPrompt('Help me build a SaaS idea around AI content creation')">SaaS idea</div>
+            <div class="prompt-chip" onclick="insertPrompt('What are the best niches for faceless YouTube channels in 2025?')">Best niches</div>
+          </div>
+          <div class="chat-input-wrap">
+            <textarea class="chat-textarea" id="chat-input" rows="1" placeholder="Ask your AI Brain anything... (Shift+Enter for new line)" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== VIDEO CREATOR =================== -->
+  <div class="page" id="page-video">
+    <div class="section-head">
+      <div class="section-title">🎬 Video Creator</div>
+      <div style="font-size:13px;color:var(--text2)">Full AI pipeline: Idea → Script → Scenes → Voice → Video → Publish</div>
+    </div>
+    <div class="pipeline-header">
+      <div class="step-indicators" id="step-indicators">
+        <div class="step-ind"><div class="step-num current" id="snum-0">1</div></div>
+        <div class="step-ind"><div class="step-connector" id="sc-0"></div><div class="step-num" id="snum-1">2</div></div>
+        <div class="step-ind"><div class="step-connector" id="sc-1"></div><div class="step-num" id="snum-2">3</div></div>
+        <div class="step-ind"><div class="step-connector" id="sc-2"></div><div class="step-num" id="snum-3">4</div></div>
+        <div class="step-ind"><div class="step-connector" id="sc-3"></div><div class="step-num" id="snum-4">5</div></div>
+        <div class="step-ind"><div class="step-connector" id="sc-4"></div><div class="step-num" id="snum-5">6</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text3)" id="step-label">Step 1 of 6: Project Setup</div>
+    </div>
+
+    <!-- Step 1: Setup -->
+    <div class="vid-section active" id="vstep-0">
+      <div class="vid-section-title">🎯 Project Setup</div>
+      <div class="vid-section-sub">Define your content concept. The AI will optimize everything based on your inputs.</div>
+      <div class="form-group">
+        <label class="form-label">Video Topic / Concept *</label>
+        <input type="text" class="form-input" id="vid-topic" value="How to Make ₦500k Per Month Using AI Tools in Nigeria" placeholder="e.g. 5 AI tools that will make you rich in 2025"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label class="form-label">Target Platform</label>
+          <select class="form-input form-select" id="vid-platform">
+            <option>YouTube (Long Form)</option>
+            <option>TikTok / Reels (Short)</option>
+            <option>All Platforms</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Video Length</label>
+          <select class="form-input form-select" id="vid-length">
+            <option>Short (30–60 sec)</option>
+            <option selected>Medium (2–10 min)</option>
+            <option>Long-form (10–60 min)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Visual Style</label>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="selectOption(this)">
+            <div class="oc-icon">🎭</div>
+            <div class="oc-label">Cinematic</div>
+            <div class="oc-desc">Netflix-quality, emotional</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this)">
+            <div class="oc-icon">📱</div>
+            <div class="oc-label">Documentary</div>
+            <div class="oc-desc">Real, journalistic</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this)">
+            <div class="oc-icon">⚡</div>
+            <div class="oc-label">Hype / Viral</div>
+            <div class="oc-desc">Fast cuts, energy</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Audience & Market</label>
+        <input type="text" class="form-input" value="Nigerians aged 18–35, interested in tech and side income" placeholder="Describe your audience"/>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-primary" onclick="nextStep(0)">Generate Script with AI →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Script -->
+    <div class="vid-section" id="vstep-1">
+      <div class="vid-section-title">📝 AI Script Generation</div>
+      <div class="vid-section-sub">Generating an emotionally compelling, viral-optimized script for your video.</div>
+      <div id="script-gen-state">
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Analyzing trends & competition...</span><span id="script-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="script-prog" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div id="script-output" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:600">Generated Script — 1,240 words · ~7 min video</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm">✏️ Edit</button>
+              <button class="btn btn-ghost btn-sm">🔄 Regenerate</button>
+              <button class="btn btn-ghost btn-sm">📋 Copy</button>
+            </div>
+          </div>
+          <div class="script-output" id="script-text"></div>
+          <div style="margin-top:16px;padding:14px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">📊 Script Analytics</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:12px">
+              <div><div style="color:var(--text3)">Hook Score</div><div style="font-size:18px;font-weight:700;color:var(--green)">94%</div></div>
+              <div><div style="color:var(--text3)">Retention Est.</div><div style="font-size:18px;font-weight:700;color:var(--cyan)">81%</div></div>
+              <div><div style="color:var(--text3)">Viral Index</div><div style="font-size:18px;font-weight:700;color:var(--purple)">88%</div></div>
+              <div><div style="color:var(--text3)">Emotion Score</div><div style="font-size:18px;font-weight:700;color:var(--amber)">91%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <button class="btn btn-ghost" onclick="prevStep(1)">← Back</button>
+        <button class="btn btn-primary" id="next-from-script" onclick="nextStep(1)" disabled>Break into Scenes →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Scenes -->
+    <div class="vid-section" id="vstep-2">
+      <div class="vid-section-title">🎭 Scene Breakdown</div>
+      <div class="vid-section-sub">AI has broken your script into 6 cinematic scenes with visual direction.</div>
+      <div class="scene-grid">
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#1a0533,#2d1b69)">🌆</div><div class="scene-body"><div class="scene-num">SCENE 01 · 0:00–0:45</div><div style="font-size:13px;font-weight:600;margin-top:2px">The Hook</div><div class="scene-desc">Aerial cityscape of Lagos at night. Voice: "While you're sleeping, 10,000 people are making money with AI..."</div></div></div>
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#0f2027,#203a43)">👨‍💻</div><div class="scene-body"><div class="scene-num">SCENE 02 · 0:45–2:00</div><div style="font-size:13px;font-weight:600;margin-top:2px">The Problem</div><div class="scene-desc">Young professional at desk, stressed. Show inflation stats, economy visuals. Build emotional tension.</div></div></div>
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#11998e,#38ef7d,#11998e)">⚡</div><div class="scene-body"><div class="scene-num">SCENE 03 · 2:00–3:30</div><div style="font-size:13px;font-weight:600;margin-top:2px">The Reveal</div><div class="scene-desc">Fast-cut montage. AI dashboards, income screenshots, phone with payment notifications. High energy.</div></div></div>
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">🛠️</div><div class="scene-body"><div class="scene-num">SCENE 04 · 3:30–5:30</div><div style="font-size:13px;font-weight:600;margin-top:2px">The Tutorial</div><div class="scene-desc">Screen recordings of AI tools. Clean UI overlays. Step-by-step walkthrough. Professional aesthetic.</div></div></div>
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#4a0080,#8b5cf6)">💰</div><div class="scene-body"><div class="scene-num">SCENE 05 · 5:30–6:30</div><div style="font-size:13px;font-weight:600;margin-top:2px">The Proof</div><div class="scene-desc">Testimonials. Real numbers. Bank alerts. Payment dashboards. Trust-building sequence.</div></div></div>
+        <div class="scene-card"><div class="scene-img" style="background:linear-gradient(135deg,#f7971e,#ffd200)">🚀</div><div class="scene-body"><div class="scene-num">SCENE 06 · 6:30–7:00</div><div style="font-size:13px;font-weight:600;margin-top:2px">The CTA</div><div class="scene-desc">Direct to camera. Strong call to action. Subscribe, link in bio. Urgency and excitement.</div></div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:20px">
+        <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Generate Visuals →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Visuals -->
+    <div class="vid-section" id="vstep-3">
+      <div class="vid-section-title">🎨 Visual Generation</div>
+      <div class="vid-section-sub">Generating photorealistic, cinematic images for each scene using SDXL.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+          <div style="height:120px;background:linear-gradient(135deg,#1a0533,#2d1b69);display:flex;align-items:center;justify-content:center;font-size:36px">🌆</div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 01 · Generated</div><div class="badge-green" style="display:inline-block;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600;margin-top:4px">✓ Ready</div></div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+          <div style="height:120px;background:linear-gradient(135deg,#0f2027,#203a43);display:flex;align-items:center;justify-content:center;font-size:36px">👨‍💻</div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 02 · Generated</div><div class="badge-green" style="display:inline-block;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600;margin-top:4px">✓ Ready</div></div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+          <div style="height:120px;background:linear-gradient(135deg,#11998e,#38ef7d,#11998e);display:flex;align-items:center;justify-content:center;font-size:36px">⚡</div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 03 · Generating...</div><div class="shimmer" style="height:20px;border-radius:6px;margin-top:4px"></div></div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;opacity:.6">
+          <div style="height:120px;background:var(--bg4);display:flex;align-items:center;justify-content:center"><div class="dot-pulse"><span></span><span></span><span></span></div></div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 04 · Queue</div></div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;opacity:.6">
+          <div style="height:120px;background:var(--bg4);display:flex;align-items:center;justify-content:center"><div class="dot-pulse"><span></span><span></span><span></span></div></div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 05 · Queue</div></div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;opacity:.6">
+          <div style="height:120px;background:var(--bg4);display:flex;align-items:center;justify-content:center"><div class="dot-pulse"><span></span><span></span><span></span></div></div>
+          <div style="padding:10px"><div style="font-size:11px;color:var(--text3)">Scene 06 · Queue</div></div>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text2)">Overall progress — 2/6 scenes complete</span><span style="color:var(--purple)">33%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px">Model: SDXL 1.0 Turbo · Photorealistic mode · 1080×1920</div>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Generate Voice →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Voice -->
+    <div class="vid-section" id="vstep-4">
+      <div class="vid-section-title">🎙️ Voice Generation</div>
+      <div class="vid-section-sub">Select a voice persona. AI will narrate your script with natural emotion.</div>
+      <div class="option-grid" style="margin-bottom:20px">
+        <div class="option-card selected" onclick="selectOption(this)">
+          <div class="oc-icon">🎙️</div>
+          <div class="oc-label">Marcus — Deep</div>
+          <div class="oc-desc">Authoritative, confident</div>
+        </div>
+        <div class="option-card" onclick="selectOption(this)">
+          <div class="oc-icon">🎤</div>
+          <div class="oc-label">Sofia — Warm</div>
+          <div class="oc-desc">Engaging, relatable</div>
+        </div>
+        <div class="option-card" onclick="selectOption(this)">
+          <div class="oc-icon">🔊</div>
+          <div class="oc-label">Kai — Energetic</div>
+          <div class="oc-desc">Hype, motivational</div>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px">Voice Settings</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><label class="form-label">Speed</label><input type="range" min="0.5" max="2" step="0.1" value="1.0" class="w-full"/></div>
+          <div><label class="form-label">Stability</label><input type="range" min="0" max="1" step="0.1" value="0.75" class="w-full"/></div>
+          <div><label class="form-label">Emotion Boost</label><input type="range" min="0" max="1" step="0.1" value="0.8" class="w-full"/></div>
+          <div><label class="form-label">Pause Timing</label><input type="range" min="0" max="1" step="0.1" value="0.5" class="w-full"/></div>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="r-btn" style="width:40px;height:40px;font-size:18px;background:var(--purple);border-color:var(--purple);color:#fff;border-radius:50%;border:2px solid var(--purple);cursor:pointer;display:flex;align-items:center;justify-content:center">▶</button>
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Preview — First 30 seconds</div>
+            <div style="height:4px;background:var(--bg4);border-radius:2px"><div style="width:40%;height:100%;background:var(--purple);border-radius:2px"></div></div>
+          </div>
+          <div style="font-size:12px;color:var(--text3)">0:12 / 0:30</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(4)">Render Final Video →</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Export -->
+    <div class="vid-section" id="vstep-5">
+      <div class="vid-section-title">🎬 Final Rendering & Export</div>
+      <div class="vid-section-sub">Your video is ready. Review, then export or publish directly.</div>
+      <div class="render-preview" style="background:linear-gradient(135deg,#0a0a1a,#1a0533,#0a1a33)">
+        <div class="render-overlay"></div>
+        <div style="position:absolute;top:12px;left:12px;z-index:2;display:flex;gap:6px">
+          <span style="background:rgba(239,68,68,.8);color:#fff;font-size:10px;padding:2px 8px;border-radius:3px;font-weight:700">● PREVIEW</span>
+          <span style="background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:2px 8px;border-radius:3px">7:02 min · 1080p</span>
+        </div>
+        <div style="font-size:48px;z-index:2">🎬</div>
+        <div class="render-controls">
+          <button class="r-btn" style="width:40px;height:40px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:50%;cursor:pointer;color:#fff;font-size:16px">⏮</button>
+          <button class="r-btn play" style="background:var(--purple);border:2px solid var(--purple);border-radius:50%;cursor:pointer;color:#fff;font-size:22px;width:56px;height:56px">▶</button>
+          <button class="r-btn" style="width:40px;height:40px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:50%;cursor:pointer;color:#fff;font-size:16px">⏭</button>
+        </div>
+        <div style="position:absolute;bottom:12px;left:12px;right:12px;z-index:2">
+          <div style="height:3px;background:rgba(255,255,255,.2);border-radius:2px"><div style="width:15%;height:100%;background:var(--purple);border-radius:2px"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:rgba(255,255,255,.6)"><span>0:00</span><span>7:02</span></div>
+        </div>
+      </div>
+      <div style="margin:16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:12px">
+        <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px"><div style="color:var(--text3)">Duration</div><div style="font-size:16px;font-weight:700;color:var(--text)">7:02</div></div>
+        <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px"><div style="color:var(--text3)">Quality</div><div style="font-size:16px;font-weight:700;color:var(--green)">1080p</div></div>
+        <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px"><div style="color:var(--text3)">File Size</div><div style="font-size:16px;font-weight:700;color:var(--text)">284 MB</div></div>
+        <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px"><div style="color:var(--text3)">Credits Used</div><div style="font-size:16px;font-weight:700;color:var(--amber)">24</div></div>
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">Export & Publish</div>
+      <div class="export-options">
+        <div class="export-opt"><div class="eo-icon">⬇️</div><div class="eo-title">Download MP4</div><div class="eo-sub">Save to device</div></div>
+        <div class="export-opt"><div class="eo-icon">▶️</div><div class="eo-title">Upload to YouTube</div><div class="eo-sub">With AI description</div></div>
+        <div class="export-opt"><div class="eo-icon">📱</div><div class="eo-title">Post to TikTok</div><div class="eo-sub">Auto-optimized</div></div>
+        <div class="export-opt"><div class="eo-icon">📸</div><div class="eo-title">Instagram Reel</div><div class="eo-sub">Caption generated</div></div>
+        <div class="export-opt"><div class="eo-icon">📅</div><div class="eo-title">Schedule All</div><div class="eo-sub">Best time AI</div></div>
+        <div class="export-opt"><div class="eo-icon">📚</div><div class="eo-title">Save to Library</div><div class="eo-sub">Content hub</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <button class="btn btn-ghost" onclick="prevStep(5)">← Back</button>
+        <button class="btn btn-primary" onclick="showPage('library')">Save & Publish All →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== LIBRARY =================== -->
+  <div class="page" id="page-library">
+    <div class="section-head">
+      <div class="section-title">📚 Content Library</div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('video')">+ New Content</button>
+    </div>
+    <div class="library-filters">
+      <div class="filter-btn active" onclick="filterLib(this)">All (24)</div>
+      <div class="filter-btn" onclick="filterLib(this)">Videos (12)</div>
+      <div class="filter-btn" onclick="filterLib(this)">Scripts (8)</div>
+      <div class="filter-btn" onclick="filterLib(this)">Images (4)</div>
+      <div class="filter-btn" onclick="filterLib(this)">Published</div>
+      <div class="filter-btn" onclick="filterLib(this)">Drafts</div>
+      <div class="filter-btn" onclick="filterLib(this)">Scheduled</div>
+    </div>
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-thumb" style="background:linear-gradient(135deg,#1a0533,#2d1b69)">🎬<div class="content-overlay"><button class="btn btn-primary btn-sm">▶ Play</button><button class="btn btn-ghost btn-sm">✏️</button></div></div>
+        <div class="content-body">
+          <div class="content-title">How to Make ₦500k/Month with AI</div>
+          <div class="content-meta"><span class="badge-green" style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Published</span><span>YouTube · 7:02</span></div>
+          <div class="content-stats"><div class="content-stat"><span>42K</span> views</div><div class="content-stat"><span>3.8K</span> likes</div><div class="content-stat"><span>94%</span> retention</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="content-thumb" style="background:linear-gradient(135deg,#0f2027,#203a43)">🤖<div class="content-overlay"><button class="btn btn-primary btn-sm">▶ Play</button><button class="btn btn-ghost btn-sm">✏️</button></div></div>
+        <div class="content-body">
+          <div class="content-title">5 AI Tools for Passive Income 2025</div>
+          <div class="content-meta"><span class="badge-green" style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Published</span><span>TikTok · 0:58</span></div>
+          <div class="content-stats"><div class="content-stat"><span>128K</span> views</div><div class="content-stat"><span>12K</span> likes</div><div class="content-stat"><span>88%</span> finish</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="content-thumb" style="background:linear-gradient(135deg,#11998e,#38ef7d,#11998e)">💰<div class="content-overlay"><button class="btn btn-primary btn-sm">▶ Play</button><button class="btn btn-ghost btn-sm">✏️</button></div></div>
+        <div class="content-body">
+          <div class="content-title">AI Side Hustles for Nigerians</div>
+          <div class="content-meta"><span class="badge-amber" style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Scheduled</span><span>All Platforms · 4:15</span></div>
+          <div class="content-stats"><div class="content-stat"><span>—</span> views</div><div class="content-stat"><span>Tomorrow</span> 9AM</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="content-thumb" style="background:linear-gradient(135deg,#4a0080,#8b5cf6)">📈<div class="content-overlay"><button class="btn btn-primary btn-sm">▶ Play</button><button class="btn btn-ghost btn-sm">✏️</button></div></div>
+        <div class="content-body">
+          <div class="content-title">ChatGPT vs Claude — Which Pays More?</div>
+          <div class="content-meta"><span class="badge-purple" style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Draft</span><span>YouTube · 12:30</span></div>
+          <div class="content-stats"><div class="content-stat">Script complete</div><div class="content-stat">Visuals pending</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="content-thumb" style="background:linear-gradient(135deg,#f7971e,#ffd200)">🚀<div class="content-overlay"><button class="btn btn-primary btn-sm">▶ Play</button><button class="btn btn-ghost btn-sm">✏️</button></div></div>
+        <div class="content-body">
+          <div class="content-title">How I Built a ₦2M/Month AI Business</div>
+          <div class="content-meta"><span class="badge-green" style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Published</span><span>YouTube · 18:44</span></div>
+          <div class="content-stats"><div class="content-stat"><span>94K</span> views</div><div class="content-stat"><span>8.2K</span> likes</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="content-thumb" style="background:var(--bg3);border-right:none" style="cursor:pointer" onclick="showPage('video')">
+          <div style="display:flex;flex-direction:column;align-items:center;color:var(--text3)"><div style="font-size:36px">+</div><div style="font-size:12px;margin-top:4px">Create New</div></div>
+        </div>
+        <div class="content-body">
+          <div class="content-title" style="color:var(--text3)">New Video Project</div>
+          <div class="content-meta" style="color:var(--text3)">Click to start pipeline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SCHEDULER =================== -->
+  <div class="page" id="page-scheduler">
+    <div class="section-head">
+      <div class="section-title">📅 Social Media Scheduler</div>
+      <button class="btn btn-primary btn-sm">+ Schedule Post</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)"><span style="font-size:16px">📱</span>TikTok <span class="badge-green" style="font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600">Connected</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)"><span style="font-size:16px">📸</span>Instagram <span class="badge-green" style="font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600">Connected</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)"><span style="font-size:16px">▶️</span>YouTube <span class="badge-green" style="font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600">Connected</span></div>
+      <button class="btn btn-ghost btn-sm">+ Connect Platform</button>
+    </div>
+    <div class="scheduler-grid">
+      <div class="card">
+        <div class="card-title">March 2025 <span style="font-size:12px;color:var(--text3);font-weight:400">12 posts scheduled</span></div>
+        <div class="calendar-grid">
+          <div class="cal-header">Mon</div><div class="cal-header">Tue</div><div class="cal-header">Wed</div><div class="cal-header">Thu</div><div class="cal-header">Fri</div><div class="cal-header">Sat</div><div class="cal-header">Sun</div>
+          <div class="cal-day"><div class="cal-day-num">24</div></div>
+          <div class="cal-day"><div class="cal-day-num">25</div></div>
+          <div class="cal-day today"><div class="cal-day-num" style="color:var(--purple)">26</div><div class="cal-post badge-purple">🎬 AI Income</div></div>
+          <div class="cal-day"><div class="cal-day-num">27</div><div class="cal-post badge-green">📱 TikTok</div></div>
+          <div class="cal-day"><div class="cal-day-num">28</div><div class="cal-post badge-amber">📸 IG Reel</div></div>
+          <div class="cal-day"><div class="cal-day-num">29</div></div>
+          <div class="cal-day"><div class="cal-day-num">30</div><div class="cal-post badge-blue">▶️ YouTube</div></div>
+          <div class="cal-day"><div class="cal-day-num">31</div><div class="cal-post badge-purple">🎬 Long form</div></div>
+          <div class="cal-day"><div class="cal-day-num">1</div></div>
+          <div class="cal-day"><div class="cal-day-num">2</div><div class="cal-post badge-green">📱 2x TikTok</div></div>
+          <div class="cal-day"><div class="cal-day-num">3</div></div>
+          <div class="cal-day"><div class="cal-day-num">4</div><div class="cal-post badge-amber">📸 Story</div></div>
+          <div class="cal-day"><div class="cal-day-num">5</div><div class="cal-post badge-blue">▶️ Short</div></div>
+          <div class="cal-day"><div class="cal-day-num">6</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card">
+          <div class="card-title">Upcoming Posts</div>
+          <div class="scheduled-list">
+            <div class="sched-item">
+              <div class="sched-platform"><span class="platform-icon">🎬</span> YouTube · Today 6PM</div>
+              <div class="sched-title">How to Make ₦500k/Month with AI</div>
+              <div class="sched-time">7:02 min · Auto-scheduled for peak time</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-platform"><span class="platform-icon">📱</span> TikTok · Tomorrow 9AM</div>
+              <div class="sched-title">AI Side Hustles for Nigerians</div>
+              <div class="sched-time">0:58 min · High engagement window</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-platform"><span class="platform-icon">📸</span> Instagram · Mar 28 12PM</div>
+              <div class="sched-title">AI Side Hustles for Nigerians</div>
+              <div class="sched-time">Reel · Caption + hashtags generated</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">AI Caption Generator</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Paste content title for instant captions + hashtags</div>
+          <input class="form-input" style="margin-bottom:8px" placeholder="Video title or topic..."/>
+          <button class="btn btn-primary w-full btn-sm">Generate Caption + Hashtags</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Best Posting Times (AI)</div>
+          <div style="font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:6px;margin-top:4px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px;background:var(--bg3);border-radius:6px">
+              <span>📱 TikTok</span><span style="color:var(--green);font-weight:600">9AM, 12PM, 7PM</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px;background:var(--bg3);border-radius:6px">
+              <span>📸 Instagram</span><span style="color:var(--green);font-weight:600">11AM, 3PM, 8PM</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px;background:var(--bg3);border-radius:6px">
+              <span>▶️ YouTube</span><span style="color:var(--green);font-weight:600">Fri 5PM, Sat 10AM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== ARCHITECTURE =================== -->
+  <div class="page" id="page-arch">
+    <div class="arch-doc">
+      <div style="margin-bottom:32px">
+        <div style="font-size:24px;font-weight:800;margin-bottom:6px">🏗️ System Architecture</div>
+        <div style="font-size:14px;color:var(--text2)">Production-grade, microservices-ready design. Built to scale to 100k+ users.</div>
+      </div>
+      <div class="arch-section">
+        <div class="arch-h">⚡ High-Level Architecture <span class="arch-badge">Microservices</span></div>
+        <div class="arch-sub">Layer-by-layer breakdown of every component in the system.</div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;font-size:12px;font-family:monospace;line-height:2;overflow-x:auto">
+<pre style="color:var(--text);margin:0">
+┌─────────────────────────────────────────────────────────────┐
+│                     CLIENT LAYER                            │
+│  Next.js 14 (App Router) · Tailwind · React Query          │
+│  Pages: Landing · Dashboard · Chat · Video · Scheduler      │
+└──────────────────────┬──────────────────────────────────────┘
+                       │ HTTPS / WebSocket
+┌──────────────────────▼──────────────────────────────────────┐
+│                   API GATEWAY (Kong / Nginx)                 │
+│  Rate Limiting · Auth · Request Routing · Caching           │
+└───┬──────────┬────────┬────────┬──────────┬─────────────────┘
+    │          │        │        │          │
+┌───▼──┐  ┌───▼──┐  ┌──▼───┐ ┌──▼───┐ ┌───▼────┐
+│ Auth │  │ AI   │  │Video │ │Social│ │Content │
+│Svc   │  │Brain │  │Engine│ │Svc   │ │Svc     │
+│:3001 │  │:3002 │  │:3003 │ │:3004 │ │:3005   │
+└──────┘  └──────┘  └──┬───┘ └──────┘ └────────┘
+                        │
+┌───────────────────────▼─────────────────────────────────────┐
+│                  JOB QUEUE (Bull MQ + Redis)                 │
+│  video_render · image_gen · voice_gen · social_post         │
+└──────┬────────────────┬──────────────────┬──────────────────┘
+       │                │                  │
+┌──────▼──┐      ┌──────▼──┐       ┌──────▼──────┐
+│ Worker  │      │ Worker  │       │  Worker     │
+│ Image   │      │ Voice   │       │  FFmpeg     │
+│ (SDXL)  │      │ (ElevenL│       │  Render     │
+└─────────┘      └─────────┘       └─────────────┘
+                                          │
+┌─────────────────────────────────────────▼───────────────────┐
+│                   DATA LAYER                                 │
+│  PostgreSQL (Supabase) · Redis Cache · S3/Cloudflare R2     │
+│  Vector DB (Pinecone) for memory · Stripe for billing       │
+└─────────────────────────────────────────────────────────────┘
+</pre>
+        </div>
+      </div>
+      <div class="arch-section">
+        <div class="arch-h">🧠 AI Orchestration Layer</div>
+        <div class="arch-sub">How the Creator Brain manages multi-step agent workflows.</div>
+        <div class="code-block">
+<span class="comment">// AI Orchestration Engine — orchestrator.js</span>
+<span class="comment">// Controls which AI agent runs based on mode + intent</span>
+
+<span class="keyword">class</span> <span class="type">CreatorBrainOrchestrator</span> {
+  <span class="keyword">constructor</span>() {
+    <span class="keyword">this</span>.agents = {
+      chat:    <span class="keyword">new</span> <span class="type">ChatAgent</span>(<span class="string">'claude-3-5-sonnet'</span>),
+      creator: <span class="keyword">new</span> <span class="type">CreatorAgent</span>(<span class="string">'claude-3-5-sonnet'</span>),
+      builder: <span class="keyword">new</span> <span class="type">BuilderAgent</span>(<span class="string">'claude-3-5-sonnet'</span>),
+    };
+    <span class="keyword">this</span>.memory = <span class="keyword">new</span> <span class="type">MemorySystem</span>(); <span class="comment">// Pinecone vector store</span>
+  }
+
+  <span class="keyword">async</span> route(userId, message, mode) {
+    <span class="comment">// 1. Load user context from memory</span>
+    <span class="keyword">const</span> context = <span class="keyword">await</span> <span class="keyword">this</span>.memory.retrieve(userId, message);
+
+    <span class="comment">// 2. Build system prompt with user preferences</span>
+    <span class="keyword">const</span> systemPrompt = buildSystemPrompt({
+      mode, context,
+      niche: context.niche,       <span class="comment">// e.g. "AI/Tech"</span>
+      tone: context.tone,         <span class="comment">// e.g. "Direct, motivational"</span>
+      market: context.market,     <span class="comment">// e.g. "Nigeria, US"</span>
+      goals: context.goals,       <span class="comment">// e.g. "Faceless income"</span>
+    });
+
+    <span class="comment">// 3. Route to correct agent</span>
+    <span class="keyword">const</span> agent = <span class="keyword">this</span>.agents[mode];
+    <span class="keyword">const</span> response = <span class="keyword">await</span> agent.run(systemPrompt, message);
+
+    <span class="comment">// 4. Update long-term memory</span>
+    <span class="keyword">await</span> <span class="keyword">this</span>.memory.store(userId, { message, response });
+
+    <span class="keyword">return</span> response;
+  }
+}
+
+<span class="comment">// System prompt templates per mode</span>
+<span class="keyword">const</span> SYSTEM_PROMPTS = {
+  chat: <span class="string">`You are CreatorBrain — an elite AI assistant for content creators.
+User context: {niche} creator targeting {market}. Goal: {goals}.
+Answer all questions as if you are a world-class expert on the topic.`</span>,
+
+  creator: <span class="string">`You are a viral content strategist and Hollywood-level scriptwriter.
+User niche: {niche}. Tone: {tone}. Market: {market}.
+Generate scripts, hooks, titles and ideas that are emotionally compelling
+and optimized for maximum engagement and viral spread.`</span>,
+
+  builder: <span class="string">`You are a Silicon Valley startup advisor and full-stack architect.
+Help the user build, plan, and execute tech products and businesses.
+Give specific, actionable, step-by-step guidance.`</span>,
+};
+        </div>
+      </div>
+      <div class="arch-section">
+        <div class="arch-h">🎬 Video Pipeline Architecture</div>
+        <div class="arch-sub">Complete async pipeline from topic to exported MP4.</div>
+        <div class="code-block">
+<span class="comment">// Video Pipeline — video-pipeline.service.js</span>
+
+<span class="keyword">class</span> <span class="type">VideoPipelineService</span> {
+  <span class="keyword">async</span> run(jobId, input) {
+    <span class="keyword">const</span> job = <span class="keyword">await</span> Job.findById(jobId);
+    <span class="keyword">await</span> job.updateStatus(<span class="string">'processing'</span>);
+
+    <span class="comment">// STAGE 1: Script Generation (OpenAI/Claude)</span>
+    <span class="keyword">const</span> script = <span class="keyword">await</span> <span class="keyword">this</span>.generateScript({
+      topic:    input.topic,
+      length:   input.length,      <span class="comment">// 'short' | 'medium' | 'long'</span>
+      tone:     input.tone,
+      audience: input.audience,
+      template: <span class="string">'cinematic_narrative'</span>,
+    });
+    <span class="keyword">await</span> job.updateProgress(<span class="num">15</span>, <span class="string">'script_complete'</span>);
+
+    <span class="comment">// STAGE 2: Scene Breakdown</span>
+    <span class="keyword">const</span> scenes = <span class="keyword">await</span> <span class="keyword">this</span>.breakIntoScenes(script, {
+      sceneCount: <span class="keyword">this</span>.calcSceneCount(input.length),
+      visualStyle: input.style,   <span class="comment">// 'cinematic' | 'doc' | 'hype'</span>
+    });
+    <span class="keyword">await</span> job.updateProgress(<span class="num">25</span>, <span class="string">'scenes_complete'</span>);
+
+    <span class="comment">// STAGE 3: Visual Generation (SDXL — parallel)</span>
+    <span class="keyword">const</span> images = <span class="keyword">await</span> Promise.all(
+      scenes.map((scene, i) => <span class="keyword">this</span>.generateImage({
+        prompt:       scene.visualPrompt,
+        negPrompt:    <span class="string">'cartoon, anime, illustration, watermark'</span>,
+        model:        <span class="string">'stabilityai/stable-diffusion-xl-base-1.0'</span>,
+        steps:        <span class="num">30</span>,
+        width:        <span class="num">1080</span>, height: <span class="num">1920</span>,
+        guidance:     <span class="num">7.5</span>,
+      }, i))
+    );
+    <span class="keyword">await</span> job.updateProgress(<span class="num">55</span>, <span class="string">'images_complete'</span>);
+
+    <span class="comment">// STAGE 4: Voice Generation (ElevenLabs)</span>
+    <span class="keyword">const</span> audioFiles = <span class="keyword">await</span> Promise.all(
+      scenes.map(scene => <span class="keyword">this</span>.generateVoice({
+        text:      scene.narration,
+        voiceId:   input.voiceId,
+        stability: <span class="num">0.75</span>,
+        similarity: <span class="num">0.85</span>,
+        style:     <span class="num">0.4</span>,
+      }))
+    );
+    <span class="keyword">await</span> job.updateProgress(<span class="num">70</span>, <span class="string">'voice_complete'</span>);
+
+    <span class="comment">// STAGE 5: Video Assembly (FFmpeg)</span>
+    <span class="keyword">const</span> videoPath = <span class="keyword">await</span> <span class="keyword">this</span>.renderVideo({
+      scenes, images, audioFiles,
+      outputFormat: <span class="string">'mp4'</span>,
+      resolution:   <span class="string">'1080x1920'</span>,
+      fps:          <span class="num">30</span>,
+      transitions:  <span class="string">'crossfade'</span>,
+      subtitles:    <span class="keyword">true</span>,
+      bgMusic:      input.bgMusicTrack,
+      musicVolume:  <span class="num">0.15</span>,
+    });
+    <span class="keyword">await</span> job.updateProgress(<span class="num">90</span>, <span class="string">'video_complete'</span>);
+
+    <span class="comment">// STAGE 6: Upload to CDN</span>
+    <span class="keyword">const</span> url = <span class="keyword">await</span> uploadToStorage(videoPath, <span class="string">`videos/${jobId}.mp4`</span>);
+    <span class="keyword">await</span> job.complete({ url, metadata: { duration, size, quality } });
+
+    <span class="keyword">return</span> { url, script, scenes };
+  }
+}
+        </div>
+      </div>
+      <div class="arch-section">
+        <div class="arch-h">🚀 Tech Stack Summary</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:12px">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--purple);font-weight:700;margin-bottom:8px">Frontend</div><div style="color:var(--text2);line-height:2">Next.js 14 App Router<br>Tailwind CSS<br>React Query<br>Zustand (state)<br>Framer Motion</div></div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--cyan);font-weight:700;margin-bottom:8px">Backend</div><div style="color:var(--text2);line-height:2">Node.js / Fastify<br>Bull MQ (queues)<br>Redis (cache/jobs)<br>PostgreSQL / Supabase<br>Prisma ORM</div></div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--green);font-weight:700;margin-bottom:8px">AI Stack</div><div style="color:var(--text2);line-height:2">Claude (brain)<br>SDXL (images)<br>ElevenLabs (voice)<br>Runway/Pika (video)<br>Pinecone (memory)</div></div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--amber);font-weight:700;margin-bottom:8px">Infrastructure</div><div style="color:var(--text2);line-height:2">AWS / Vercel<br>Cloudflare R2 (CDN)<br>Kong API Gateway<br>Docker + K8s<br>GitHub Actions CI</div></div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--red);font-weight:700;margin-bottom:8px">Payments & Auth</div><div style="color:var(--text2);line-height:2">Stripe (subs)<br>Clerk / NextAuth<br>Paystack (Nigeria)<br>JWT + refresh tokens<br>Row-level security</div></div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px"><div style="color:var(--text2);font-weight:700;margin-bottom:8px">Monitoring</div><div style="color:var(--text2);line-height:2">Sentry (errors)<br>PostHog (analytics)<br>Grafana + Prometheus<br>Uptime Robot<br>Datadog APM</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== DATABASE =================== -->
+  <div class="page" id="page-db">
+    <div class="arch-doc">
+      <div style="margin-bottom:32px">
+        <div style="font-size:24px;font-weight:800;margin-bottom:6px">🗄️ Database Schema</div>
+        <div style="font-size:14px;color:var(--text2)">PostgreSQL via Supabase. Full schema with all relations and indexes.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--purple)">users</div>
+          <table class="schema-table"><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr><tr><td><span class="col-pk">PK</span> id</td><td class="col-type">uuid</td><td>DEFAULT gen_random_uuid()</td><td>Primary key</td></tr><tr><td>email</td><td class="col-type">text</td><td>NOT NULL UNIQUE</td><td>Auth email</td></tr><tr><td>name</td><td class="col-type">text</td><td>NOT NULL</td><td>Display name</td></tr><tr><td>avatar_url</td><td class="col-type">text</td><td></td><td>Profile image</td></tr><tr><td>plan</td><td class="col-type">text</td><td>DEFAULT 'free'</td><td>free|pro|premium</td></tr><tr><td>image_credits</td><td class="col-type">integer</td><td>DEFAULT 100</td><td>Resets monthly</td></tr><tr><td>video_credits</td><td class="col-type">integer</td><td>DEFAULT 10</td><td>Resets monthly</td></tr><tr><td>niche</td><td class="col-type">text</td><td></td><td>AI memory context</td></tr><tr><td>tone</td><td class="col-type">text</td><td></td><td>Voice preference</td></tr><tr><td>market</td><td class="col-type">text[]</td><td></td><td>Target markets</td></tr><tr><td>stripe_customer_id</td><td class="col-type">text</td><td></td><td>Billing ref</td></tr><tr><td>created_at</td><td class="col-type">timestamptz</td><td>DEFAULT now()</td><td></td></tr></table>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--cyan)">video_projects</div>
+          <table class="schema-table"><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr><tr><td><span class="col-pk">PK</span> id</td><td class="col-type">uuid</td><td></td><td></td></tr><tr><td><span class="col-fk">FK</span> user_id</td><td class="col-type">uuid</td><td>REFERENCES users(id)</td><td>Owner</td></tr><tr><td>title</td><td class="col-type">text</td><td>NOT NULL</td><td>Video title</td></tr><tr><td>topic</td><td class="col-type">text</td><td>NOT NULL</td><td>Content topic</td></tr><tr><td>status</td><td class="col-type">text</td><td>DEFAULT 'draft'</td><td>draft|processing|done|failed</td></tr><tr><td>script</td><td class="col-type">text</td><td></td><td>Full generated script</td></tr><tr><td>scenes</td><td class="col-type">jsonb</td><td></td><td>Scene array with visuals</td></tr><tr><td>video_url</td><td class="col-type">text</td><td></td><td>S3/R2 CDN URL</td></tr><tr><td>thumbnail_url</td><td class="col-type">text</td><td></td><td>Auto-generated</td></tr><tr><td>duration_sec</td><td class="col-type">integer</td><td></td><td>Video length</td></tr><tr><td>style</td><td class="col-type">text</td><td></td><td>cinematic|doc|hype</td></tr><tr><td>platform</td><td class="col-type">text[]</td><td></td><td>youtube|tiktok|instagram</td></tr><tr><td>credits_used</td><td class="col-type">integer</td><td>DEFAULT 0</td><td>Deducted on completion</td></tr><tr><td>metadata</td><td class="col-type">jsonb</td><td></td><td>Captions, music, voice settings</td></tr><tr><td>created_at</td><td class="col-type">timestamptz</td><td></td><td></td></tr></table>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--green)">scheduled_posts</div>
+          <table class="schema-table"><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr><tr><td><span class="col-pk">PK</span> id</td><td class="col-type">uuid</td><td></td><td></td></tr><tr><td><span class="col-fk">FK</span> user_id</td><td class="col-type">uuid</td><td>REFERENCES users(id)</td><td></td></tr><tr><td><span class="col-fk">FK</span> video_id</td><td class="col-type">uuid</td><td>REFERENCES video_projects(id)</td><td></td></tr><tr><td>platform</td><td class="col-type">text</td><td>NOT NULL</td><td>tiktok|instagram|youtube</td></tr><tr><td>caption</td><td class="col-type">text</td><td></td><td>AI-generated</td></tr><tr><td>hashtags</td><td class="col-type">text[]</td><td></td><td>AI-generated</td></tr><tr><td>scheduled_for</td><td class="col-type">timestamptz</td><td>NOT NULL</td><td>Publish time</td></tr><tr><td>status</td><td class="col-type">text</td><td>DEFAULT 'pending'</td><td>pending|published|failed</td></tr><tr><td>platform_post_id</td><td class="col-type">text</td><td></td><td>Returned by platform API</td></tr></table>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--amber)">chat_sessions + subscriptions</div>
+          <div class="code-block" style="font-size:11px">
+<span class="comment">-- Chat history (also used for AI memory)</span>
+<span class="keyword">CREATE TABLE</span> chat_sessions (
+  id            uuid <span class="keyword">PRIMARY KEY</span> DEFAULT gen_random_uuid(),
+  user_id       uuid <span class="keyword">REFERENCES</span> users(id) ON DELETE CASCADE,
+  mode          text NOT NULL,       <span class="comment">-- 'chat' | 'creator' | 'builder'</span>
+  messages      jsonb DEFAULT <span class="string">'[]'</span>,  <span class="comment">-- Full conversation array</span>
+  created_at    timestamptz DEFAULT now()
+);
+
+<span class="comment">-- Subscription management</span>
+<span class="keyword">CREATE TABLE</span> subscriptions (
+  id                uuid <span class="keyword">PRIMARY KEY</span>,
+  user_id           uuid <span class="keyword">REFERENCES</span> users(id),
+  plan              text NOT NULL,            <span class="comment">-- 'pro' | 'premium'</span>
+  stripe_sub_id     text UNIQUE NOT NULL,
+  status            text DEFAULT <span class="string">'active'</span>,
+  current_period_end timestamptz,
+  cancel_at_end     boolean DEFAULT false
+);
+
+<span class="comment">-- Performance indexes</span>
+<span class="keyword">CREATE INDEX</span> idx_videos_user     ON video_projects(user_id);
+<span class="keyword">CREATE INDEX</span> idx_videos_status   ON video_projects(status);
+<span class="keyword">CREATE INDEX</span> idx_posts_scheduled ON scheduled_posts(scheduled_for, status);
+<span class="keyword">CREATE INDEX</span> idx_chat_user       ON chat_sessions(user_id);
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== API ENDPOINTS =================== -->
+  <div class="page" id="page-api">
+    <div class="arch-doc">
+      <div style="margin-bottom:32px">
+        <div style="font-size:24px;font-weight:800;margin-bottom:6px">⚡ REST API Endpoints</div>
+        <div style="font-size:14px;color:var(--text2)">All endpoints require <code style="background:var(--bg3);padding:2px 6px;border-radius:4px">Authorization: Bearer &lt;token&gt;</code> unless marked public.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:28px">
+        <div style="font-size:15px;font-weight:700;color:var(--purple);margin-bottom:6px">AI Brain</div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/ai/chat</span></div><div class="endpoint-desc">Send message to AI brain. Body: {message, mode, sessionId}. Returns streamed response.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/ai/suggestions</span></div><div class="endpoint-desc">Get daily "What should I create?" AI recommendations for authenticated user.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/ai/trends</span></div><div class="endpoint-desc">Fetch trending topics in user's niche. Query: ?market=nigeria&niche=tech</div></div>
+        <div style="font-size:15px;font-weight:700;color:var(--cyan);margin-top:12px;margin-bottom:6px">Video Pipeline</div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/videos/create</span></div><div class="endpoint-desc">Kick off full video pipeline. Body: {topic, style, length, platform, voiceId}. Returns {jobId}.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/videos/:jobId/status</span></div><div class="endpoint-desc">Poll rendering progress. Returns {status, progress, stage, eta}.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/videos/script</span></div><div class="endpoint-desc">Generate script only. Body: {topic, length, tone, audience}. Fast endpoint, no queue.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/videos/image</span></div><div class="endpoint-desc">Generate single image. Body: {prompt, style, width, height}. Deducts 1 image credit.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/videos</span></div><div class="endpoint-desc">List all user video projects. Query: ?status=done&page=1&limit=20</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-del">DEL</span><span class="endpoint-path">/api/videos/:id</span></div><div class="endpoint-desc">Delete video project and associated assets from storage.</div></div>
+        <div style="font-size:15px;font-weight:700;color:var(--green);margin-top:12px;margin-bottom:6px">Social Scheduler</div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/social/schedule</span></div><div class="endpoint-desc">Schedule a post. Body: {videoId, platform, scheduledFor, caption, hashtags}.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/social/calendar</span></div><div class="endpoint-desc">Get scheduled posts for date range. Query: ?start=2025-03-01&end=2025-03-31</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/social/caption</span></div><div class="endpoint-desc">Generate caption + hashtags for a topic. Body: {topic, platform, tone}.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/social/connect/:platform</span></div><div class="endpoint-desc">OAuth callback to connect TikTok, Instagram, or YouTube account.</div></div>
+        <div style="font-size:15px;font-weight:700;color:var(--amber);margin-top:12px;margin-bottom:6px">Billing & Auth</div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/auth/register</span></div><div class="endpoint-desc">Register new user. Body: {email, password, name}. Returns {token, user}. Public.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/billing/checkout</span></div><div class="endpoint-desc">Create Stripe checkout session. Body: {plan: 'pro'|'premium'}. Returns {url}.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-get">GET</span><span class="endpoint-path">/api/billing/usage</span></div><div class="endpoint-desc">Get current credit usage, plan limits, and reset date for authenticated user.</div></div>
+        <div class="endpoint"><div class="endpoint-head"><span class="method method-post">POST</span><span class="endpoint-path">/api/billing/webhook</span></div><div class="endpoint-desc">Stripe webhook handler. Handles: checkout.completed, invoice.paid, sub.deleted. Public.</div></div>
+      </div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px">Example API Implementation</div>
+      <div class="code-block">
+<span class="comment">// POST /api/videos/create — Node.js / Fastify</span>
+<span class="keyword">fastify</span>.post(<span class="string">'/api/videos/create'</span>, {
+  preHandler: [authenticate, checkCredits(<span class="string">'video'</span>, <span class="num">5</span>)],
+}, <span class="keyword">async</span> (req, reply) => {
+  <span class="keyword">const</span> { topic, style, length, platform, voiceId } = req.body;
+  <span class="keyword">const</span> userId = req.user.id;
+
+  <span class="comment">// Validate and create job</span>
+  <span class="keyword">const</span> job = <span class="keyword">await</span> db.video_projects.create({
+    user_id: userId, topic, style, length, platform,
+    status: <span class="string">'queued'</span>,
+  });
+
+  <span class="comment">// Enqueue with Bull MQ</span>
+  <span class="keyword">await</span> videoQueue.add(<span class="string">'render'</span>, {
+    jobId: job.id, topic, style, length, voiceId,
+    userId, audience: req.user.preferences,
+  }, {
+    attempts: <span class="num">3</span>,
+    backoff: { type: <span class="string">'exponential'</span>, delay: <span class="num">5000</span> },
+    priority: req.user.plan === <span class="string">'premium'</span> ? <span class="num">1</span> : <span class="num">10</span>,
+  });
+
+  <span class="comment">// Return immediately — client polls /status</span>
+  reply.code(<span class="num">202</span>).send({ jobId: job.id, status: <span class="string">'queued'</span> });
+});
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== MVP PLAN =================== -->
+  <div class="page" id="page-mvp">
+    <div class="arch-doc">
+      <div style="margin-bottom:32px">
+        <div style="font-size:24px;font-weight:800;margin-bottom:6px">📋 MVP Build Plan</div>
+        <div style="font-size:14px;color:var(--text2)">12-week phased plan from zero to production SaaS. Each phase ships independently.</div>
+      </div>
+      <div class="mvp-phases">
+        <div class="phase" style="border-left-color:var(--purple)">
+          <div class="phase-title">Phase 1: Foundation <span class="phase-week">Weeks 1–2</span></div>
+          <div style="font-size:12px;color:var(--text2)">Core infrastructure and auth. Nothing ships until this is bulletproof.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">Next.js 14 + Tailwind project setup, file structure, component library</div>
+            <div class="phase-task">Supabase PostgreSQL setup — run all schema migrations</div>
+            <div class="phase-task">NextAuth / Clerk authentication (email + Google OAuth)</div>
+            <div class="phase-task">Fastify API server with JWT middleware, rate limiting</div>
+            <div class="phase-task">Redis setup for caching and Bull MQ job queues</div>
+            <div class="phase-task">Basic CI/CD with GitHub Actions → Vercel (frontend) + Railway (backend)</div>
+          </div>
+        </div>
+        <div class="phase" style="border-left-color:var(--cyan)">
+          <div class="phase-title">Phase 2: AI Brain <span class="phase-week">Weeks 3–4</span></div>
+          <div style="font-size:12px;color:var(--text2)">The core product — make it feel like magic before adding anything else.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">Claude API integration with streaming responses</div>
+            <div class="phase-task">3 AI modes: Chat, Creator, Builder — system prompts tuned per mode</div>
+            <div class="phase-task">Context memory system (Pinecone vector store for user preferences)</div>
+            <div class="phase-task">Chat UI with real-time streaming, message history, mode switcher</div>
+            <div class="phase-task">"What should I create today?" daily recommendations engine</div>
+            <div class="phase-task">Basic trend detection via Google Trends API + Reddit scraping</div>
+          </div>
+        </div>
+        <div class="phase" style="border-left-color:var(--green)">
+          <div class="phase-title">Phase 3: Script + Image Engine <span class="phase-week">Weeks 5–6</span></div>
+          <div style="font-size:12px;color:var(--text2)">Content generation pipeline — first half of the video engine.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">Script generation API with structured output (hook, body, CTA sections)</div>
+            <div class="phase-task">Scene breakdown system — convert script to scene objects with visual prompts</div>
+            <div class="phase-task">SDXL integration (Replicate.com API) for photorealistic image generation</div>
+            <div class="phase-task">Image credit system — deduct per generation, track usage</div>
+            <div class="phase-task">Asset storage pipeline — save to Cloudflare R2, serve via CDN</div>
+            <div class="phase-task">Script editor UI + scene preview cards</div>
+          </div>
+        </div>
+        <div class="phase" style="border-left-color:var(--amber)">
+          <div class="phase-title">Phase 4: Video + Voice Pipeline <span class="phase-week">Weeks 7–8</span></div>
+          <div style="font-size:12px;color:var(--text2)">The hardest part. This is your competitive moat — do it right.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">ElevenLabs API integration for voice generation, voice selection UI</div>
+            <div class="phase-task">FFmpeg worker service — combine images + audio into MP4 with transitions</div>
+            <div class="phase-task">Subtitle generation (Whisper API → SRT → burned in with FFmpeg)</div>
+            <div class="phase-task">Background music library + auto-mixing at correct volume levels</div>
+            <div class="phase-task">Job queue + real-time progress polling (WebSocket or SSE)</div>
+            <div class="phase-task">Video preview player + download button in UI</div>
+          </div>
+        </div>
+        <div class="phase" style="border-left-color:var(--red)">
+          <div class="phase-title">Phase 5: Social + Billing <span class="phase-week">Weeks 9–10</span></div>
+          <div style="font-size:12px;color:var(--text2)">Monetization and distribution. This is how you make money.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">Stripe integration — Free/Pro/Premium plans with monthly credit resets</div>
+            <div class="phase-task">Paystack integration for Nigerian market (₦ billing)</div>
+            <div class="phase-task">YouTube Data API v3 — upload videos from dashboard</div>
+            <div class="phase-task">TikTok Content Posting API — direct upload with caption + hashtags</div>
+            <div class="phase-task">Instagram Graph API — Reel publishing via Facebook Business</div>
+            <div class="phase-task">Social post scheduler — calendar UI, cron job workers, best-time AI</div>
+          </div>
+        </div>
+        <div class="phase" style="border-left-color:var(--text3)">
+          <div class="phase-title">Phase 6: Polish + Launch <span class="phase-week">Weeks 11–12</span></div>
+          <div style="font-size:12px;color:var(--text2)">Performance, security, and acquiring first 100 paying users.</div>
+          <div class="phase-tasks">
+            <div class="phase-task">Landing page — conversion-optimized with social proof, demo video</div>
+            <div class="phase-task">Onboarding flow — niche selection, goal setting, AI context setup</div>
+            <div class="phase-task">Rate limiting, security audit, OWASP checklist</div>
+            <div class="phase-task">PostHog analytics — funnel tracking, feature flags, A/B testing</div>
+            <div class="phase-task">Sentry error tracking + Datadog performance monitoring</div>
+            <div class="phase-task">Beta launch: Product Hunt + Twitter/X + Nigerian tech communities</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:32px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px">📈 Scaling Plan (Post-MVP)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px">
+          <div><div style="color:var(--purple);font-weight:700;margin-bottom:8px">0 → 1,000 Users</div><div style="color:var(--text2);line-height:2">Single server (Railway + Vercel)<br>Shared Redis instance<br>Supabase free tier<br>Manual moderation<br>Direct founder support</div></div>
+          <div><div style="color:var(--cyan);font-weight:700;margin-bottom:8px">1,000 → 10,000 Users</div><div style="color:var(--text2);line-height:2">Dedicated Redis + worker nodes<br>DB read replicas<br>CDN optimization<br>Auto-scaling workers<br>Customer success team</div></div>
+          <div><div style="color:var(--green);font-weight:700;margin-bottom:8px">10k → 100k Users</div><div style="color:var(--text2);line-height:2">Kubernetes (EKS/GKE)<br>Multi-region deployment<br>Custom SDXL fine-tuning<br>Dedicated rendering farm<br>API reseller program</div></div>
+          <div><div style="color:var(--amber);font-weight:700;margin-bottom:8px">100k+ Users</div><div style="color:var(--text2);line-height:2">Edge AI inference<br>Proprietary video model<br>White-label licensing<br>Enterprise tier<br>African market dominance</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SETTINGS =================== -->
+  <div class="page" id="page-settings">
+    <div class="section-head">
+      <div class="section-title">⚙️ Settings</div>
+    </div>
+    <div class="settings-grid">
+      <div>
+        <div class="settings-nav">
+          <div class="settings-nav-item active" onclick="showSettings('subscription',this)">Subscription</div>
+          <div class="settings-nav-item" onclick="showSettings('ai',this)">AI Preferences</div>
+          <div class="settings-nav-item" onclick="showSettings('api',this)">API Keys</div>
+          <div class="settings-nav-item" onclick="showSettings('account',this)">Account</div>
+        </div>
+      </div>
+      <div>
+        <div class="settings-section active" id="settings-subscription">
+          <div class="settings-h">Subscription</div>
+          <div class="settings-sub">Manage your plan and credits.</div>
+          <div class="plan-grid">
+            <div class="plan-card">
+              <div class="plan-name">Free</div>
+              <div class="plan-price">$0 <span>/ month</span></div>
+              <ul class="plan-features"><li>100 image credits</li><li>10 video credits</li><li>Chat mode only</li><li>720p export</li></ul>
+              <button class="btn btn-ghost w-full">Current</button>
+            </div>
+            <div class="plan-card popular">
+              <div class="plan-popular">Most Popular</div>
+              <div class="plan-name">Pro</div>
+              <div class="plan-price" style="color:var(--purple)">$29 <span>/ month</span></div>
+              <ul class="plan-features"><li>1,000 image credits</li><li>100 video credits</li><li>All 3 AI modes</li><li>1080p HD export</li><li>Social scheduler</li></ul>
+              <button class="btn btn-primary w-full">Upgrade to Pro</button>
+            </div>
+            <div class="plan-card">
+              <div class="plan-name">Premium</div>
+              <div class="plan-price" style="color:var(--cyan)">$79 <span>/ month</span></div>
+              <ul class="plan-features"><li>5,000 image credits</li><li>500 video credits</li><li>Long-form video (60min)</li><li>4K export</li><li>API access</li><li>Priority rendering</li></ul>
+              <button class="btn btn-ghost w-full">Upgrade</button>
+            </div>
+          </div>
+          <div style="margin-top:20px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px">Current Usage</div>
+            <div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Image Credits</span><span>760 / 1,000</span></div><div class="progress-bar"><div class="progress-fill" style="width:76%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Video Credits</span><span>52 / 100</span></div><div class="progress-bar"><div class="progress-fill" style="width:52%"></div></div></div>
+            <div style="font-size:11px;color:var(--text3);margin-top:10px">Resets April 1, 2025</div>
+          </div>
+        </div>
+        <div class="settings-section" id="settings-ai">
+          <div class="settings-h">AI Preferences</div>
+          <div class="settings-sub">The AI Brain uses these to personalize everything it generates for you.</div>
+          <div class="form-group"><label class="form-label">Your Content Niche</label><input class="form-input" value="AI Tools & Technology"/></div>
+          <div class="form-group"><label class="form-label">Content Tone</label><select class="form-input form-select"><option selected>Direct & Motivational</option><option>Educational & Calm</option><option>Entertaining & Humorous</option><option>Professional & Corporate</option></select></div>
+          <div class="form-group"><label class="form-label">Primary Market</label><input class="form-input" value="Nigeria, United States, UK"/></div>
+          <div class="form-group"><label class="form-label">Content Goals</label><input class="form-input" value="Faceless income, grow to 100K subscribers"/></div>
+          <div class="toggle-row"><div class="toggle-info"><div class="ti-label">Include local context (Nigeria)</div><div class="ti-desc">AI references local examples, currency (₦), trends</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div class="toggle-info"><div class="ti-label">Viral optimization</div><div class="ti-desc">Optimize all scripts for maximum engagement</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div class="toggle-info"><div class="ti-label">Auto-generate captions</div><div class="ti-desc">Generate hashtags and captions for every video</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <button class="btn btn-primary" style="margin-top:16px">Save Preferences</button>
+        </div>
+        <div class="settings-section" id="settings-api">
+          <div class="settings-h">API Keys</div>
+          <div class="settings-sub">Connect your own API keys for full control. Platform keys are pre-configured on Pro+.</div>
+          <div class="form-group"><label class="form-label">Anthropic API Key (AI Brain)</label><div class="api-key-row"><input class="api-key-input" type="password" placeholder="sk-ant-..."/><button class="btn btn-ghost btn-sm">Save</button></div></div>
+          <div class="form-group"><label class="form-label">ElevenLabs API Key (Voice)</label><div class="api-key-row"><input class="api-key-input" type="password" placeholder="xi-..."/><button class="btn btn-ghost btn-sm">Save</button></div></div>
+          <div class="form-group"><label class="form-label">Replicate API Key (Images/Video)</label><div class="api-key-row"><input class="api-key-input" type="password" placeholder="r8_..."/><button class="btn btn-ghost btn-sm">Save</button></div></div>
+          <div class="form-group"><label class="form-label">Stripe Secret Key (Payments)</label><div class="api-key-row"><input class="api-key-input" type="password" placeholder="sk_live_..."/><button class="btn btn-ghost btn-sm">Save</button></div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px;color:var(--text2)">💡 On Pro/Premium plans, CreatorBrain provides managed API access. You only need to add keys if you prefer to use your own accounts or have exceeded platform limits.</div>
+        </div>
+        <div class="settings-section" id="settings-account">
+          <div class="settings-h">Account</div>
+          <div class="settings-sub">Manage your profile and account settings.</div>
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="John Doe"/></div>
+          <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" value="john@example.com"/></div>
+          <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" placeholder="Leave blank to keep current"/></div>
+          <button class="btn btn-primary" style="margin-bottom:16px">Update Account</button>
+          <div class="divider"></div>
+          <button class="btn btn-ghost" style="color:var(--red);border-color:var(--red)">Delete Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+</div><!-- end shell -->
+
+<script>
+// ===== PAGE NAVIGATION =====
+const pageLabels = {landing:'Overview',dashboard:'Dashboard',chat:'AI Brain',video:'Video Creator',library:'Content Library',scheduler:'Social Scheduler',arch:'System Architecture',db:'Database Schema',api:'API Endpoints',mvp:'MVP Build Plan',settings:'Settings'};
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    if (btn.getAttribute('onclick')?.includes("'"+name+"'")) btn.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent = pageLabels[name] || name;
+}
+
+// ===== AI CHAT =====
+let currentMode = 'chat';
+let isTyping = false;
+let apiKey = null;
+
+const modeSystemPrompts = {
+  chat: `You are CreatorBrain — an elite AI assistant for faceless content creators and digital entrepreneurs. The user is a content creator focused on AI/Technology, targeting Nigeria and global audiences, with the goal of building faceless income streams. Answer questions intelligently with local (Nigerian) context where relevant. Be direct, motivational, and expert-level. Format responses with clear structure using markdown when helpful.`,
+  creator: `You are CreatorBrain in CREATOR MODE — a world-class content strategist and Hollywood-level scriptwriter. The user creates AI/Tech faceless content targeting Nigeria and global audiences. Generate viral scripts, hooks, content ideas, titles, hashtags, and captions that are emotionally compelling and optimized for TikTok, YouTube, and Instagram. Use storytelling frameworks (AIDA, PAS). Format scripts clearly with scene directions. Include hook scores and viral tips.`,
+  builder: `You are CreatorBrain in BUILDER MODE — a Silicon Valley startup advisor, product manager, and full-stack architect. Help the user build technology products, SaaS platforms, and digital businesses. Give specific, actionable, step-by-step guidance. Include tech stacks, monetization models, go-to-market strategy, and implementation details. Be concise but thorough.`
+};
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const labels = {chat:'💬 Chat Mode — General AI',creator:'🎬 Creator Mode — Content AI',builder:'🚀 Builder Mode — Startup AI'};
+  addMessage('ai', `Switched to **${labels[mode]}**. How can I help you?`);
+}
+
+function insertPrompt(text) {
+  const input = document.getElementById('chat-input');
+  input.value = text;
+  input.focus();
+  autoResize(input);
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function addMessage(role, content) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg' + (role === 'user' ? ' user' : '');
+  const avatar = role === 'user'
+    ? '<div class="msg-avatar msg-user-avatar">JD</div>'
+    : '<div class="msg-avatar msg-ai-avatar">🧠</div>';
+  const parsed = typeof marked !== 'undefined' ? marked.parse(content) : content.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  div.innerHTML = role === 'user'
+    ? `${avatar}<div class="msg-bubble">${parsed}</div>`
+    : `${avatar}<div><div class="msg-bubble">${parsed}</div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showThinking() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = 'thinking-msg';
+  div.innerHTML = `<div class="msg-avatar msg-ai-avatar">🧠</div><div class="thinking"><div class="dot-pulse"><span></span><span></span><span></span></div><span>CreatorBrain is thinking...</span></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideThinking() {
+  const t = document.getElementById('thinking-msg');
+  if (t) t.remove();
+}
+
+let chatHistory = [];
+
+async function sendMessage() {
+  if (isTyping) return;
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  autoResize(input);
+  document.getElementById('send-btn').disabled = true;
+  isTyping = true;
+
+  addMessage('user', msg);
+  chatHistory.push({role:'user', content: msg});
+  showThinking();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: modeSystemPrompts[currentMode],
+        messages: chatHistory.slice(-10)
+      })
+    });
+    const data = await response.json();
+    hideThinking();
+    if (data.content && data.content[0]) {
+      const reply = data.content[0].text;
+      chatHistory.push({role:'assistant', content: reply});
+      const msgEl = addMessage('ai', reply);
+      // Add quick action buttons
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'msg-actions';
+      actionsDiv.innerHTML = `<button class="msg-action" onclick="insertPrompt('Tell me more about this')">Tell me more</button><button class="msg-action" onclick="insertPrompt('Give me a specific example')">Give example</button><button class="msg-action" onclick="showPage(\'video\')">Create video from this →</button>`;
+      msgEl.querySelector('.msg-bubble')?.appendChild(actionsDiv);
+    } else {
+      addMessage('ai', 'I encountered an issue. Please check your API connection.');
+    }
+  } catch(e) {
+    hideThinking();
+    addMessage('ai', `**Connection Note:** To activate the live AI Brain, add your Anthropic API key in Settings → API Keys. \n\nIn the meantime, here's what I'd say: For AI/Tech content targeting Nigeria, the biggest opportunity right now is the intersection of **AI tools + income generation**. Nigerians are highly entrepreneurial and tech-hungry. Topics like "AI tools to make money online" consistently get 500k–2M views in that market. Want me to generate a full script for this?`);
+  }
+
+  isTyping = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+// ===== VIDEO PIPELINE =====
+let currentStep = 0;
+const stepLabels = ['Project Setup','Script Generation','Scene Breakdown','Visual Generation','Voice Generation','Final Export'];
+
+function nextStep(from) {
+  const current = document.getElementById('vstep-'+from);
+  current.classList.remove('active');
+  currentStep = from + 1;
+  document.getElementById('vstep-'+currentStep).classList.add('active');
+  updateStepIndicators();
+  document.getElementById('step-label').textContent = `Step ${currentStep+1} of 6: ${stepLabels[currentStep]}`;
+  if (currentStep === 1) startScriptGeneration();
+}
+
+function prevStep(from) {
+  document.getElementById('vstep-'+from).classList.remove('active');
+  currentStep = from - 1;
+  document.getElementById('vstep-'+currentStep).classList.add('active');
+  updateStepIndicators();
+  document.getElementById('step-label').textContent = `Step ${currentStep+1} of 6: ${stepLabels[currentStep]}`;
+}
+
+function updateStepIndicators() {
+  for (let i = 0; i < 6; i++) {
+    const num = document.getElementById('snum-'+i);
+    num.className = 'step-num';
+    if (i < currentStep) num.classList.add('done');
+    else if (i === currentStep) num.classList.add('current');
+    if (i < 5) {
+      const conn = document.getElementById('sc-'+i);
+      if (conn) conn.classList.toggle('done', i < currentStep);
+    }
+  }
+}
+
+async function startScriptGeneration() {
+  const topic = document.getElementById('vid-topic').value;
+  const prog = document.getElementById('script-prog');
+  const pct = document.getElementById('script-pct');
+  const nextBtn = document.getElementById('next-from-script');
+
+  // Animate progress
+  let p = 0;
+  const interval = setInterval(() => {
+    p = Math.min(p + Math.random() * 8, 95);
+    prog.style.width = p + '%';
+    pct.textContent = Math.floor(p) + '%';
+  }, 200);
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are a world-class viral video scriptwriter. Write compelling, emotional, cinematic scripts optimized for YouTube/TikTok. Include HOOK, PROBLEM, SOLUTION, PROOF, and CTA sections. Format clearly.',
+        messages: [{role:'user', content:`Write a viral video script about: "${topic}". Target: Nigerian audience aged 18-35. Style: Cinematic, emotional, motivational. Length: ~7 minutes (1200 words). Include hook, story arc, and strong CTA.`}]
+      })
+    });
+    const data = await response.json();
+    clearInterval(interval);
+    prog.style.width = '100%';
+    pct.textContent = '100%';
+    setTimeout(() => {
+      document.getElementById('script-output').style.display = 'block';
+      document.getElementById('script-text').textContent = data.content?.[0]?.text || generateFallbackScript(topic);
+      nextBtn.disabled = false;
+    }, 400);
+  } catch(e) {
+    clearInterval(interval);
+    prog.style.width = '100%';
+    pct.textContent = '100%';
+    setTimeout(() => {
+      document.getElementById('script-output').style.display = 'block';
+      document.getElementById('script-text').textContent = generateFallbackScript(topic);
+      nextBtn.disabled = false;
+    }, 400);
+  }
+}
+
+function generateFallbackScript(topic) {
+  return `[HOOK — 0:00–0:15]
+"Right now, while most people are sleeping, thousands of people across Nigeria are silently building wealth using nothing but a smartphone and AI. And today, I'm going to show you exactly how they're doing it."
+
+[PROBLEM — 0:15–1:00]
+Let's be real. The economy is hard. Everything is expensive. The naira keeps falling. But here's the thing most people miss — we're living through the biggest wealth transfer in history. And it's happening through artificial intelligence.
+
+[TOPIC REVEAL — 1:00–1:30]
+Today I'm breaking down: ${topic}
+
+[MAIN CONTENT — 1:30–5:30]
+Step 1: Understanding the opportunity...
+The tools available today would have cost millions of dollars 5 years ago. Today? Most of them are free or less than $20/month.
+
+Step 2: The exact process...
+It starts with positioning yourself correctly. You don't need to be a tech expert. You need to be a creator who uses AI as leverage.
+
+Step 3: The income model...
+Here's where it gets interesting. Faceless YouTube channels in the AI niche are pulling $3,000–$15,000 per month from AdSense alone — before sponsorships.
+
+[PROOF — 5:30–6:30]
+I know what you're thinking. "Is this real?" I've spoken to 50+ Nigerian creators doing this right now. The numbers are real. The opportunity is real.
+
+[CTA — 6:30–7:00]
+If you want the full toolkit I use — every tool, every prompt, every system — drop "BRAIN" in the comments and I'll send it to you. And subscribe. Because what's coming next is even bigger.`;
+}
+
+// ===== OPTION SELECTION =====
+function selectOption(el) {
+  el.closest('.option-grid').querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ===== LIBRARY FILTER =====
+function filterLib(btn) {
+  btn.closest('.library-filters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== SETTINGS NAVIGATION =====
+function showSettings(section, btn) {
+  document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('settings-'+section).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== INIT =====
+showPage('dashboard');
+</script>
+</body>
+</html>

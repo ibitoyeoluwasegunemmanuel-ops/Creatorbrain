@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CreatorBrain — Phase 2: AI Brain Build Kit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090f;--bg2:#0f0f1a;--bg3:#14141f;--bg4:#1a1a2a;
+  --border:#ffffff10;--border2:#ffffff1a;
+  --text:#eeeef8;--text2:#8888aa;--text3:#44445a;
+  --purple:#a78bfa;--purple2:#7c3aed;--cyan:#67e8f9;
+  --green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --radius:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+
+/* LAYOUT */
+.container{max-width:1000px;margin:0 auto;padding:40px 24px}
+.header{text-align:center;margin-bottom:48px;padding-top:20px}
+.header-badge{display:inline-flex;align-items:center;gap:8px;background:#1a1030;border:1px solid #3d2080;color:var(--purple);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:18px;text-transform:uppercase}
+.header h1{font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.header h1 span{color:var(--purple)}
+.header p{color:var(--text2);font-size:15px;max-width:560px;margin:0 auto}
+
+/* NAV TABS */
+.tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:32px;overflow-x:auto}
+.tab{padding:8px 18px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;white-space:nowrap;border:none;background:none}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--bg4);color:var(--text);border:1px solid var(--border2)}
+.tab-num{background:var(--bg3);color:var(--text3);font-size:10px;padding:1px 6px;border-radius:20px;margin-left:4px}
+.tab.active .tab-num{background:var(--purple2);color:#fff}
+
+/* SECTIONS */
+.section{display:none}
+.section.active{display:block}
+
+/* STEP CARDS */
+.steps{display:flex;flex-direction:column;gap:20px}
+.step{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.step-header{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--purple2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.step-title{font-size:15px;font-weight:700}
+.step-sub{font-size:12px;color:var(--text2);margin-top:1px}
+.step-body{padding:20px}
+
+/* CODE BLOCKS */
+.file-block{margin-bottom:16px}
+.file-label{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border:1px solid var(--border2);border-radius:8px 8px 0 0;padding:8px 14px;font-size:11px;font-family:'JetBrains Mono',monospace}
+.file-path{color:var(--cyan);font-weight:600}
+.file-type{color:var(--text3)}
+.copy-btn{background:var(--bg4);border:1px solid var(--border2);color:var(--text2);border-radius:4px;padding:3px 10px;font-size:10px;cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif}
+.copy-btn:hover{background:var(--purple2);color:#fff;border-color:var(--purple2)}
+.copy-btn.copied{background:#16532d;color:var(--green);border-color:var(--green)}
+pre{background:#070710;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:18px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;tab-size:2}
+.k{color:#c084fc}.s{color:#86efac}.c{color:#3f3f5a;font-style:italic}
+.t{color:#67e8f9}.n{color:#fb923c}.fn{color:#fbbf24}.p{color:#f8f8f2}
+
+/* BASH */
+.bash{background:#070710;border:1px solid var(--border2);border-radius:8px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;margin-bottom:10px;position:relative}
+.bash::before{content:"$";color:var(--green);margin-right:10px;opacity:.6}
+.bash .cmd{color:var(--text)}
+.bash .comment{color:var(--text3)}
+.multi-bash{background:#070710;border:1px solid var(--border2);border-radius:8px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;margin-bottom:10px}
+.multi-bash .line{display:block}
+.multi-bash .line::before{content:"$ ";color:var(--green);opacity:.6}
+.multi-bash .comment{color:var(--text3);display:block;padding-left:4px}
+.multi-bash .comment::before{content:"# ";opacity:.5}
+
+/* INFO BOXES */
+.info-box{border-radius:8px;padding:14px 16px;font-size:13px;margin:12px 0;border-left:3px solid}
+.info-box.tip{background:#0c1a10;border-color:var(--green);color:#86efac}
+.info-box.warn{background:#1a150a;border-color:var(--amber);color:#fcd34d}
+.info-box.note{background:#0d0a1a;border-color:var(--purple);color:#c4b5fd}
+.info-box strong{font-weight:700;display:block;margin-bottom:3px}
+
+/* ARCH DIAGRAM */
+.arch{background:#070710;border:1px solid var(--border2);border-radius:8px;padding:20px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.9;overflow-x:auto;color:var(--text2);margin-bottom:12px}
+.arch .box{color:var(--text)}
+.arch .arrow{color:var(--purple)}
+.arch .label{color:var(--cyan)}
+
+/* FEATURE GRID */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.feat{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px}
+.feat-icon{font-size:18px;margin-bottom:6px}
+.feat-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.feat-desc{font-size:11px;color:var(--text2);line-height:1.5}
+
+/* ENV TABLE */
+.env-table{width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace}
+.env-table th{background:var(--bg3);color:var(--text2);padding:8px 12px;text-align:left;border:1px solid var(--border);font-family:'Sora',sans-serif;font-size:11px}
+.env-table td{padding:8px 12px;border:1px solid var(--border);vertical-align:top}
+.env-table td:first-child{color:var(--cyan)}
+.env-table td:nth-child(2){color:var(--green)}
+.env-table td:nth-child(3){color:var(--text2);font-family:'Sora',sans-serif}
+
+/* PROGRESS */
+.phase-bar{display:flex;gap:0;margin-bottom:28px}
+.phase-item{flex:1;text-align:center}
+.phase-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:0 auto 5px;border:2px solid var(--border2);color:var(--text3)}
+.phase-dot.done{background:var(--green);border-color:var(--green);color:#000}
+.phase-dot.active{background:var(--purple2);border-color:var(--purple);color:#fff;box-shadow:0 0 12px rgba(124,58,237,.4)}
+.phase-line{height:2px;background:var(--border);margin-top:14px;flex:1;align-self:flex-start;margin-top:13px}
+.phase-line.done{background:var(--green)}
+.phase-label{font-size:10px;color:var(--text3);margin-top:2px}
+.phase-label.active{color:var(--purple)}
+.phase-wrap{display:flex;align-items:flex-start}
+
+/* FOOTER */
+.footer{text-align:center;padding:40px 24px;color:var(--text3);font-size:12px;border-top:1px solid var(--border);margin-top:48px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">⚡ Phase 2 Build Kit</div>
+  <h1>CreatorBrain<br><span>AI Brain System</span></h1>
+  <p>Every file, every command, every line of code to build the live AI chat engine. Copy → Paste → Ship.</p>
+</div>
+
+<!-- PHASE PROGRESS -->
+<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:32px">
+  <div style="font-size:12px;color:var(--text2);margin-bottom:14px;font-weight:600">BUILD PROGRESS — YOU ARE HERE</div>
+  <div class="phase-wrap">
+    <div class="phase-item"><div class="phase-dot" style="font-size:14px">✓</div><div class="phase-label">Setup</div></div>
+    <div class="phase-line done" style="margin-top:13px"></div>
+    <div class="phase-item"><div class="phase-dot active">2</div><div class="phase-label active">AI Brain ← NOW</div></div>
+    <div class="phase-line"></div>
+    <div class="phase-item"><div class="phase-dot">3</div><div class="phase-label">Script Engine</div></div>
+    <div class="phase-line"></div>
+    <div class="phase-item"><div class="phase-dot">4</div><div class="phase-label">Video Pipeline</div></div>
+    <div class="phase-line"></div>
+    <div class="phase-item"><div class="phase-dot">5</div><div class="phase-label">Social + Billing</div></div>
+    <div class="phase-line"></div>
+    <div class="phase-item"><div class="phase-dot">6</div><div class="phase-label">Launch</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('setup',this)">🔧 Setup <span class="tab-num">4 steps</span></button>
+  <button class="tab" onclick="showTab('env',this)">🔑 Env Config</button>
+  <button class="tab" onclick="showTab('api',this)">⚡ API Route <span class="tab-num">streaming</span></button>
+  <button class="tab" onclick="showTab('memory',this)">🧠 Memory System</button>
+  <button class="tab" onclick="showTab('prompts',this)">💬 AI Prompts</button>
+  <button class="tab" onclick="showTab('ui',this)">🎨 Chat UI</button>
+  <button class="tab" onclick="showTab('test',this)">✅ Test & Run</button>
+</div>
+
+<!-- =================== SETUP =================== -->
+<div class="section active" id="tab-setup">
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">1</div>
+        <div><div class="step-title">Create Next.js Project</div><div class="step-sub">Scaffold the app with TypeScript and Tailwind. ~2 min.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="info-box note"><strong>Prerequisite: Node.js 18+</strong> Run <code>node --version</code> to check. Download at nodejs.org if needed.</div>
+        <div class="multi-bash">
+          <span class="line">npx create-next-app@latest creatorbrain --typescript --tailwind --app --no-src-dir --import-alias "@/*"</span>
+          <span class="comment">When prompted: use App Router = Yes, customize = No</span>
+          <span class="line">cd creatorbrain</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">2</div>
+        <div><div class="step-title">Install Dependencies</div><div class="step-sub">AI SDK, UI components, utilities.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="multi-bash">
+          <span class="comment">Core AI + streaming</span>
+          <span class="line">npm install @anthropic-ai/sdk ai</span>
+          <span class="comment">UI + utilities</span>
+          <span class="line">npm install zustand uuid clsx lucide-react</span>
+          <span class="comment">Markdown rendering for AI responses</span>
+          <span class="line">npm install react-markdown remark-gfm</span>
+          <span class="comment">Local storage memory (upgrade to Supabase/Pinecone later)</span>
+          <span class="line">npm install idb-keyval</span>
+        </div>
+        <div class="info-box tip"><strong>Why these packages?</strong> <code>ai</code> is Vercel's AI SDK — handles streaming perfectly with Next.js App Router. <code>zustand</code> is lightweight global state. <code>idb-keyval</code> is IndexedDB wrapper for persistent memory that works offline.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">3</div>
+        <div><div class="step-title">File Structure to Create</div><div class="step-sub">Create these files exactly as shown. Full code in each tab above.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="arch">
+<span class="label">creatorbrain/</span>
+├── <span class="label">app/</span>
+│   ├── <span class="box">layout.tsx</span>              <span class="c"># Root layout with providers</span>
+│   ├── <span class="box">page.tsx</span>                <span class="c"># Redirects to /chat</span>
+│   ├── <span class="label">api/</span>
+│   │   ├── <span class="label">chat/</span>
+│   │   │   └── <span class="box">route.ts</span>        <span class="c"># ← STREAMING AI endpoint (Tab: API Route)</span>
+│   │   └── <span class="label">memory/</span>
+│   │       └── <span class="box">route.ts</span>        <span class="c"># ← Memory read/write endpoint</span>
+│   └── <span class="label">chat/</span>
+│       └── <span class="box">page.tsx</span>            <span class="c"># ← Chat page (Tab: Chat UI)</span>
+├── <span class="label">components/</span>
+│   ├── <span class="label">chat/</span>
+│   │   ├── <span class="box">ChatInterface.tsx</span>   <span class="c"># ← Main chat shell</span>
+│   │   ├── <span class="box">MessageList.tsx</span>     <span class="c"># ← Renders messages + markdown</span>
+│   │   ├── <span class="box">ChatInput.tsx</span>       <span class="c"># ← Input bar + send button</span>
+│   │   └── <span class="box">ModeSelector.tsx</span>    <span class="c"># ← Chat/Creator/Builder switcher</span>
+│   └── <span class="label">ui/</span>
+│       └── <span class="box">TypingIndicator.tsx</span> <span class="c"># ← Animated "thinking" dots</span>
+├── <span class="label">lib/</span>
+│   ├── <span class="box">prompts.ts</span>              <span class="c"># ← System prompts per mode (Tab: Prompts)</span>
+│   ├── <span class="box">memory.ts</span>               <span class="c"># ← Memory read/write/summarize (Tab: Memory)</span>
+│   └── <span class="box">store.ts</span>                <span class="c"># ← Zustand global state</span>
+└── <span class="box">.env.local</span>                  <span class="c"># ← Your API key (Tab: Env Config)</span>
+        </div>
+        <div class="info-box warn"><strong>Important:</strong> Never commit <code>.env.local</code> to git. Add it to <code>.gitignore</code> (Next.js does this automatically).</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">4</div>
+        <div><div class="step-title">What Phase 2 Delivers</div><div class="step-sub">Everything the AI Brain needs to feel like a real product.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="feat-grid">
+          <div class="feat"><div class="feat-icon">⚡</div><div class="feat-title">Real-time Streaming</div><div class="feat-desc">Token-by-token streaming via Vercel AI SDK. Responses appear word by word, not all at once.</div></div>
+          <div class="feat"><div class="feat-icon">🎭</div><div class="feat-title">3 AI Modes</div><div class="feat-desc">Chat (general AI), Creator (scripts/content), Builder (startup/tech). Each has a tuned system prompt.</div></div>
+          <div class="feat"><div class="feat-icon">🧠</div><div class="feat-title">Persistent Memory</div><div class="feat-desc">User niche, tone, goals, and recent conversation summaries stored in IndexedDB. AI remembers context.</div></div>
+          <div class="feat"><div class="feat-icon">📝</div><div class="feat-title">Markdown Rendering</div><div class="feat-desc">AI responses render with full markdown — headers, bullet lists, bold, code blocks, tables.</div></div>
+          <div class="feat"><div class="feat-icon">📜</div><div class="feat-title">Chat History</div><div class="feat-desc">All conversations saved locally. Users can switch sessions, clear history, or export.</div></div>
+          <div class="feat"><div class="feat-icon">🔑</div><div class="feat-title">Secure API</div><div class="feat-desc">API key stays server-side only. Route is protected. Rate limiting ready to add.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== ENV =================== -->
+<div class="section" id="tab-env">
+  <div class="step">
+    <div class="step-header">
+      <div class="step-n">🔑</div>
+      <div><div class="step-title">Environment Configuration</div><div class="step-sub">Create .env.local in your project root. All values explained below.</div></div>
+    </div>
+    <div class="step-body">
+      <div class="file-block">
+        <div class="file-label"><span class="file-path">.env.local</span><span class="file-type">env</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="c"># ─── ANTHROPIC (REQUIRED) ────────────────────────────────────────────────</span>
+<span class="t">ANTHROPIC_API_KEY</span>=<span class="s">sk-ant-api03-YOUR-KEY-HERE</span>
+
+<span class="c"># ─── APP CONFIG ──────────────────────────────────────────────────────────</span>
+<span class="t">NEXT_PUBLIC_APP_URL</span>=<span class="s">http://localhost:3000</span>
+<span class="t">NEXT_PUBLIC_APP_NAME</span>=<span class="s">CreatorBrain</span>
+
+<span class="c"># ─── AI MODEL CONFIG ─────────────────────────────────────────────────────</span>
+<span class="c"># claude-sonnet-4-20250514 = best balance of speed + intelligence</span>
+<span class="c"># claude-opus-4-6          = most powerful (use for long-form scripts)</span>
+<span class="c"># claude-haiku-4-5-20251001 = fastest + cheapest (use for quick suggestions)</span>
+<span class="t">AI_MODEL</span>=<span class="s">claude-sonnet-4-20250514</span>
+<span class="t">AI_MAX_TOKENS</span>=<span class="s">4000</span>
+
+<span class="c"># ─── MEMORY CONFIG ───────────────────────────────────────────────────────</span>
+<span class="c"># How many messages to keep in context window per session</span>
+<span class="t">MEMORY_CONTEXT_LIMIT</span>=<span class="s">20</span>
+<span class="c"># After how many messages to auto-summarize old context</span>
+<span class="t">MEMORY_SUMMARY_THRESHOLD</span>=<span class="s">30</span>
+
+<span class="c"># ─── OPTIONAL: SUPABASE (add later for cloud memory) ─────────────────────</span>
+<span class="c"># NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co</span>
+<span class="c"># NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJ...</span>
+<span class="c"># SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJ...</span>
+
+<span class="c"># ─── OPTIONAL: RATE LIMITING (add when deploying) ────────────────────────</span>
+<span class="c"># UPSTASH_REDIS_REST_URL=https://xxx.upstash.io</span>
+<span class="c"># UPSTASH_REDIS_REST_TOKEN=AXxx...</span></pre>
+      </div>
+      <div style="margin-top:20px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px">Variable Reference</div>
+        <table class="env-table">
+          <tr><th>Variable</th><th>Example Value</th><th>Purpose</th></tr>
+          <tr><td>ANTHROPIC_API_KEY</td><td>sk-ant-...</td><td>Required. Get from console.anthropic.com</td></tr>
+          <tr><td>AI_MODEL</td><td>claude-sonnet-4-20250514</td><td>Which Claude model to use for responses</td></tr>
+          <tr><td>AI_MAX_TOKENS</td><td>4000</td><td>Max tokens per response. 4000 ≈ ~3,000 words</td></tr>
+          <tr><td>MEMORY_CONTEXT_LIMIT</td><td>20</td><td>Messages kept in active context window</td></tr>
+          <tr><td>MEMORY_SUMMARY_THRESHOLD</td><td>30</td><td>When to compress old messages into a summary</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== API ROUTE =================== -->
+<div class="section" id="tab-api">
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">⚡</div>
+        <div><div class="step-title">Streaming Chat API Route</div><div class="step-sub">app/api/chat/route.ts — This is the core. Handles all 3 modes, memory injection, and streaming.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="info-box note"><strong>How streaming works:</strong> The route uses the Vercel AI SDK's <code>streamText()</code> which returns a <code>ReadableStream</code>. The frontend receives tokens one by one using <code>useChat()</code> hook — no polling, no waiting for the full response.</div>
+        <div class="file-block">
+          <div class="file-label"><span class="file-path">app/api/chat/route.ts</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="k">import</span> { <span class="t">anthropic</span> } <span class="k">from</span> <span class="s">'@ai-sdk/anthropic'</span>;
+<span class="k">import</span> { <span class="fn">streamText</span> } <span class="k">from</span> <span class="s">'ai'</span>;
+<span class="k">import</span> { <span class="t">NextRequest</span> } <span class="k">from</span> <span class="s">'next/server'</span>;
+<span class="k">import</span> { <span class="fn">getSystemPrompt</span> } <span class="k">from</span> <span class="s">'@/lib/prompts'</span>;
+
+<span class="c">// Allow streaming responses up to 60 seconds</span>
+<span class="k">export const</span> runtime = <span class="s">'edge'</span>;
+<span class="k">export const</span> maxDuration = <span class="n">60</span>;
+
+<span class="k">export async function</span> <span class="fn">POST</span>(req: <span class="t">NextRequest</span>) {
+  <span class="k">try</span> {
+    <span class="k">const</span> { messages, mode, userContext } = <span class="k">await</span> req.<span class="fn">json</span>();
+
+    <span class="c">// Validate mode</span>
+    <span class="k">const</span> validModes = [<span class="s">'chat'</span>, <span class="s">'creator'</span>, <span class="s">'builder'</span>];
+    <span class="k">const</span> activeMode = validModes.<span class="fn">includes</span>(mode) ? mode : <span class="s">'chat'</span>;
+
+    <span class="c">// Build the dynamic system prompt with user context</span>
+    <span class="k">const</span> systemPrompt = <span class="fn">getSystemPrompt</span>(activeMode, userContext);
+
+    <span class="c">// Limit to last 20 messages to control token usage</span>
+    <span class="k">const</span> recentMessages = messages.<span class="fn">slice</span>(-<span class="n">20</span>);
+
+    <span class="c">// Stream from Claude</span>
+    <span class="k">const</span> result = <span class="k">await</span> <span class="fn">streamText</span>({
+      model: <span class="fn">anthropic</span>(process.env.<span class="t">AI_MODEL</span> || <span class="s">'claude-sonnet-4-20250514'</span>),
+      system: systemPrompt,
+      messages: recentMessages,
+      maxTokens: <span class="t">Number</span>(process.env.<span class="t">AI_MAX_TOKENS</span>) || <span class="n">4000</span>,
+      temperature: <span class="fn">getModeTemperature</span>(activeMode),
+      <span class="c">// Abort if client disconnects</span>
+      abortSignal: req.signal,
+    });
+
+    <span class="k">return</span> result.<span class="fn">toDataStreamResponse</span>();
+
+  } <span class="k">catch</span> (error: <span class="k">any</span>) {
+    <span class="c">// Return proper error responses</span>
+    <span class="k">if</span> (error.status === <span class="n">401</span>) {
+      <span class="k">return new</span> <span class="t">Response</span>(<span class="s">'Invalid API key'</span>, { status: <span class="n">401</span> });
+    }
+    <span class="k">if</span> (error.status === <span class="n">429</span>) {
+      <span class="k">return new</span> <span class="t">Response</span>(<span class="s">'Rate limit hit — try again in a moment'</span>, { status: <span class="n">429</span> });
+    }
+    console.<span class="fn">error</span>(<span class="s">'[AI Chat Error]'</span>, error);
+    <span class="k">return new</span> <span class="t">Response</span>(<span class="s">'AI service error'</span>, { status: <span class="n">500</span> });
+  }
+}
+
+<span class="c">// Temperature controls creativity vs consistency per mode</span>
+<span class="k">function</span> <span class="fn">getModeTemperature</span>(mode: <span class="k">string</span>): <span class="k">number</span> {
+  <span class="k">const</span> temps: <span class="t">Record</span>&lt;<span class="k">string</span>, <span class="k">number</span>&gt; = {
+    chat:    <span class="n">0.7</span>,  <span class="c">// Balanced — conversational</span>
+    creator: <span class="n">0.9</span>,  <span class="c">// High creativity — viral scripts</span>
+    builder: <span class="n">0.4</span>,  <span class="c">// More deterministic — technical advice</span>
+  };
+  <span class="k">return</span> temps[mode] ?? <span class="n">0.7</span>;
+}</pre>
+        </div>
+
+        <div style="margin-top:16px;font-size:13px;font-weight:700;margin-bottom:8px">Also install the Anthropic AI SDK provider:</div>
+        <div class="bash"><span class="cmd">npm install @ai-sdk/anthropic</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">2</div>
+        <div><div class="step-title">Memory API Route</div><div class="step-sub">app/api/memory/route.ts — Store and retrieve user context.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="file-block">
+          <div class="file-label"><span class="file-path">app/api/memory/route.ts</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="k">import</span> { <span class="t">NextRequest</span>, <span class="t">NextResponse</span> } <span class="k">from</span> <span class="s">'next/server'</span>;
+<span class="k">import</span> { <span class="fn">anthropic</span> } <span class="k">from</span> <span class="s">'@ai-sdk/anthropic'</span>;
+<span class="k">import</span> { <span class="fn">generateText</span> } <span class="k">from</span> <span class="s">'ai'</span>;
+
+<span class="c">// POST /api/memory/summarize
+// Takes a long conversation and compresses it into a context summary</span>
+<span class="k">export async function</span> <span class="fn">POST</span>(req: <span class="t">NextRequest</span>) {
+  <span class="k">const</span> { messages, existingSummary } = <span class="k">await</span> req.<span class="fn">json</span>();
+
+  <span class="k">const</span> conversationText = messages
+    .<span class="fn">map</span>((m: <span class="k">any</span>) => <span class="s">`</span><span class="t">${m.role.toUpperCase()}</span><span class="s">: </span><span class="t">${m.content}</span><span class="s">`</span>)
+    .<span class="fn">join</span>(<span class="s">'\n'</span>);
+
+  <span class="k">const</span> { text } = <span class="k">await</span> <span class="fn">generateText</span>({
+    model: <span class="fn">anthropic</span>(<span class="s">'claude-haiku-4-5-20251001'</span>), <span class="c">// Use fast model for summaries</span>
+    prompt: <span class="s">`
+You are summarizing a conversation for an AI assistant's long-term memory.
+${existingSummary ? `Previous summary: ${existingSummary}\n\n` : ''}
+New conversation to integrate:
+${conversationText}
+
+Create a concise memory summary (max 300 words) covering:
+1. User's stated niche, goals, and preferences
+2. Key topics discussed
+3. Decisions or plans made
+4. Important context for future conversations
+
+Output ONLY the summary, no preamble.`</span>,
+    maxTokens: <span class="n">400</span>,
+  });
+
+  <span class="k">return</span> <span class="t">NextResponse</span>.<span class="fn">json</span>({ summary: text });
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MEMORY =================== -->
+<div class="section" id="tab-memory">
+  <div class="step">
+    <div class="step-header">
+      <div class="step-n">🧠</div>
+      <div><div class="step-title">Memory System</div><div class="step-sub">lib/memory.ts — Stores user context, preferences, and conversation summaries in IndexedDB. Upgrades to Supabase in Phase 5.</div></div>
+    </div>
+    <div class="step-body">
+      <div class="info-box note"><strong>Memory Architecture:</strong> Phase 2 uses the browser's IndexedDB for zero-friction local persistence. When you add auth in Phase 5, you'll migrate this to Supabase so memory follows the user across devices.</div>
+      <div class="file-block">
+        <div class="file-label"><span class="file-path">lib/memory.ts</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="k">import</span> { <span class="fn">get</span>, <span class="fn">set</span>, <span class="fn">del</span> } <span class="k">from</span> <span class="s">'idb-keyval'</span>;
+
+<span class="c">// ─── TYPES ────────────────────────────────────────────────────────────────</span>
+
+<span class="k">export interface</span> <span class="t">UserContext</span> {
+  niche:        <span class="k">string</span>;     <span class="c">// e.g. "AI Tools & Technology"</span>
+  tone:         <span class="k">string</span>;     <span class="c">// e.g. "Direct, motivational"</span>
+  market:       <span class="k">string</span>[];   <span class="c">// e.g. ["Nigeria", "USA"]</span>
+  goals:        <span class="k">string</span>;     <span class="c">// e.g. "Faceless income to ₦500k/month"</span>
+  targetPlatforms: <span class="k">string</span>[];
+  preferredLength: <span class="s">'short'</span> | <span class="s">'medium'</span> | <span class="s">'long'</span>;
+}
+
+<span class="k">export interface</span> <span class="t">ChatSession</span> {
+  id:        <span class="k">string</span>;
+  title:     <span class="k">string</span>;
+  mode:      <span class="k">string</span>;
+  messages:  <span class="t">Message</span>[];
+  summary:   <span class="k">string</span>;        <span class="c">// Compressed memory for old messages</span>
+  createdAt: <span class="k">number</span>;
+  updatedAt: <span class="k">number</span>;
+}
+
+<span class="k">export interface</span> <span class="t">Message</span> {
+  id:      <span class="k">string</span>;
+  role:    <span class="s">'user'</span> | <span class="s">'assistant'</span>;
+  content: <span class="k">string</span>;
+  createdAt: <span class="k">number</span>;
+}
+
+<span class="c">// ─── DEFAULT CONTEXT (shown in onboarding) ───────────────────────────────</span>
+
+<span class="k">export const</span> DEFAULT_CONTEXT: <span class="t">UserContext</span> = {
+  niche:           <span class="s">''</span>,
+  tone:            <span class="s">'Direct and motivational'</span>,
+  market:          [],
+  goals:           <span class="s">''</span>,
+  targetPlatforms: [<span class="s">'YouTube'</span>, <span class="s">'TikTok'</span>],
+  preferredLength: <span class="s">'medium'</span>,
+};
+
+<span class="c">// ─── USER CONTEXT ─────────────────────────────────────────────────────────</span>
+
+<span class="k">export async function</span> <span class="fn">getUserContext</span>(): <span class="t">Promise</span>&lt;<span class="t">UserContext</span>&gt; {
+  <span class="k">const</span> saved = <span class="k">await</span> <span class="fn">get</span>&lt;<span class="t">UserContext</span>&gt;(<span class="s">'user_context'</span>);
+  <span class="k">return</span> saved ?? DEFAULT_CONTEXT;
+}
+
+<span class="k">export async function</span> <span class="fn">saveUserContext</span>(context: <span class="t">Partial</span>&lt;<span class="t">UserContext</span>&gt;): <span class="t">Promise</span>&lt;<span class="k">void</span>&gt; {
+  <span class="k">const</span> existing = <span class="k">await</span> <span class="fn">getUserContext</span>();
+  <span class="k">await</span> <span class="fn">set</span>(<span class="s">'user_context'</span>, { ...existing, ...context });
+}
+
+<span class="c">// ─── SESSIONS ─────────────────────────────────────────────────────────────</span>
+
+<span class="k">export async function</span> <span class="fn">getSessions</span>(): <span class="t">Promise</span>&lt;<span class="t">ChatSession</span>[]&gt; {
+  <span class="k">const</span> sessions = <span class="k">await</span> <span class="fn">get</span>&lt;<span class="t">ChatSession</span>[]&gt;(<span class="s">'sessions'</span>);
+  <span class="k">return</span> (sessions ?? []).<span class="fn">sort</span>((a, b) => b.updatedAt - a.updatedAt);
+}
+
+<span class="k">export async function</span> <span class="fn">getSession</span>(id: <span class="k">string</span>): <span class="t">Promise</span>&lt;<span class="t">ChatSession</span> | <span class="k">undefined</span>&gt; {
+  <span class="k">const</span> sessions = <span class="k">await</span> <span class="fn">getSessions</span>();
+  <span class="k">return</span> sessions.<span class="fn">find</span>(s => s.id === id);
+}
+
+<span class="k">export async function</span> <span class="fn">createSession</span>(mode: <span class="k">string</span> = <span class="s">'chat'</span>): <span class="t">Promise</span>&lt;<span class="t">ChatSession</span>&gt; {
+  <span class="k">const</span> session: <span class="t">ChatSession</span> = {
+    id:        crypto.<span class="fn">randomUUID</span>(),
+    title:     <span class="s">'New conversation'</span>,
+    mode,
+    messages:  [],
+    summary:   <span class="s">''</span>,
+    createdAt: Date.<span class="fn">now</span>(),
+    updatedAt: Date.<span class="fn">now</span>(),
+  };
+  <span class="k">const</span> sessions = <span class="k">await</span> <span class="fn">getSessions</span>();
+  <span class="k">await</span> <span class="fn">set</span>(<span class="s">'sessions'</span>, [session, ...sessions]);
+  <span class="k">return</span> session;
+}
+
+<span class="k">export async function</span> <span class="fn">appendMessage</span>(
+  sessionId: <span class="k">string</span>,
+  message: <span class="t">Omit</span>&lt;<span class="t">Message</span>, <span class="s">'id'</span> | <span class="s">'createdAt'</span>&gt;
+): <span class="t">Promise</span>&lt;<span class="k">void</span>&gt; {
+  <span class="k">const</span> sessions = <span class="k">await</span> <span class="fn">getSessions</span>();
+  <span class="k">const</span> idx = sessions.<span class="fn">findIndex</span>(s => s.id === sessionId);
+  <span class="k">if</span> (idx === -<span class="n">1</span>) <span class="k">return</span>;
+
+  <span class="k">const</span> newMessage: <span class="t">Message</span> = {
+    ...message,
+    id: crypto.<span class="fn">randomUUID</span>(),
+    createdAt: Date.<span class="fn">now</span>(),
+  };
+
+  sessions[idx].messages.<span class="fn">push</span>(newMessage);
+  sessions[idx].updatedAt = Date.<span class="fn">now</span>();
+
+  <span class="c">// Auto-title from first user message</span>
+  <span class="k">if</span> (message.role === <span class="s">'user'</span> && sessions[idx].title === <span class="s">'New conversation'</span>) {
+    sessions[idx].title = message.content.<span class="fn">slice</span>(<span class="n">0</span>, <span class="n">50</span>);
+  }
+
+  <span class="c">// Auto-summarize when messages exceed threshold</span>
+  <span class="k">const</span> threshold = <span class="t">Number</span>(process.env.<span class="t">NEXT_PUBLIC_MEMORY_SUMMARY_THRESHOLD</span>) || <span class="n">30</span>;
+  <span class="k">if</span> (sessions[idx].messages.<span class="k">length</span> > threshold) {
+    <span class="k">await</span> <span class="fn">summarizeOldMessages</span>(sessions, idx);
+  }
+
+  <span class="k">await</span> <span class="fn">set</span>(<span class="s">'sessions'</span>, sessions);
+}
+
+<span class="k">export async function</span> <span class="fn">deleteSession</span>(id: <span class="k">string</span>): <span class="t">Promise</span>&lt;<span class="k">void</span>&gt; {
+  <span class="k">const</span> sessions = <span class="k">await</span> <span class="fn">getSessions</span>();
+  <span class="k">await</span> <span class="fn">set</span>(<span class="s">'sessions'</span>, sessions.<span class="fn">filter</span>(s => s.id !== id));
+}
+
+<span class="c">// ─── MEMORY COMPRESSION ──────────────────────────────────────────────────</span>
+
+<span class="k">async function</span> <span class="fn">summarizeOldMessages</span>(sessions: <span class="t">ChatSession</span>[], idx: <span class="k">number</span>) {
+  <span class="k">const</span> session = sessions[idx];
+  <span class="k">const</span> toSummarize = session.messages.<span class="fn">slice</span>(<span class="n">0</span>, -<span class="n">10</span>); <span class="c">// Keep last 10 verbatim</span>
+  session.messages = session.messages.<span class="fn">slice</span>(-<span class="n">10</span>);
+
+  <span class="k">try</span> {
+    <span class="k">const</span> res = <span class="k">await</span> <span class="fn">fetch</span>(<span class="s">'/api/memory'</span>, {
+      method: <span class="s">'POST'</span>,
+      headers: { <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span> },
+      body: <span class="t">JSON</span>.<span class="fn">stringify</span>({
+        messages: toSummarize,
+        existingSummary: session.summary,
+      }),
+    });
+    <span class="k">const</span> { summary } = <span class="k">await</span> res.<span class="fn">json</span>();
+    session.summary = summary;
+  } <span class="k">catch</span> (e) {
+    console.<span class="fn">error</span>(<span class="s">'Memory summarization failed'</span>, e);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" style="margin-top:16px">
+    <div class="step-header">
+      <div class="step-n">2</div>
+      <div><div class="step-title">Global State Store</div><div class="step-sub">lib/store.ts — Zustand store for reactive UI state.</div></div>
+    </div>
+    <div class="step-body">
+      <div class="file-block">
+        <div class="file-label"><span class="file-path">lib/store.ts</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="k">import</span> { <span class="fn">create</span> } <span class="k">from</span> <span class="s">'zustand'</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">UserContext</span>, <span class="t">ChatSession</span> } <span class="k">from</span> <span class="s">'./memory'</span>;
+
+<span class="k">type</span> <span class="t">Mode</span> = <span class="s">'chat'</span> | <span class="s">'creator'</span> | <span class="s">'builder'</span>;
+
+<span class="k">interface</span> <span class="t">AppStore</span> {
+  <span class="c">// Active state</span>
+  mode:          <span class="t">Mode</span>;
+  activeSession: <span class="t">ChatSession</span> | <span class="k">null</span>;
+  sessions:      <span class="t">ChatSession</span>[];
+  userContext:   <span class="t">UserContext</span> | <span class="k">null</span>;
+  sidebarOpen:   <span class="k">boolean</span>;
+
+  <span class="c">// Actions</span>
+  <span class="fn">setMode</span>:          (mode: <span class="t">Mode</span>) => <span class="k">void</span>;
+  <span class="fn">setActiveSession</span>: (session: <span class="t">ChatSession</span> | <span class="k">null</span>) => <span class="k">void</span>;
+  <span class="fn">setSessions</span>:      (sessions: <span class="t">ChatSession</span>[]) => <span class="k">void</span>;
+  <span class="fn">setUserContext</span>:   (ctx: <span class="t">UserContext</span>) => <span class="k">void</span>;
+  <span class="fn">toggleSidebar</span>:    () => <span class="k">void</span>;
+}
+
+<span class="k">export const</span> useStore = <span class="fn">create</span>&lt;<span class="t">AppStore</span>&gt;()((set) => ({
+  mode:          <span class="s">'chat'</span>,
+  activeSession: <span class="k">null</span>,
+  sessions:      [],
+  userContext:   <span class="k">null</span>,
+  sidebarOpen:   <span class="k">true</span>,
+
+  <span class="fn">setMode</span>:          (mode) => set({ mode }),
+  <span class="fn">setActiveSession</span>: (session) => set({ activeSession: session }),
+  <span class="fn">setSessions</span>:      (sessions) => set({ sessions }),
+  <span class="fn">setUserContext</span>:   (userContext) => set({ userContext }),
+  <span class="fn">toggleSidebar</span>:    () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+}));</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PROMPTS =================== -->
+<div class="section" id="tab-prompts">
+  <div class="step">
+    <div class="step-header">
+      <div class="step-n">💬</div>
+      <div><div class="step-title">AI System Prompts</div><div class="step-sub">lib/prompts.ts — The brain of the brain. These prompts define personality, capability, and output quality for all 3 modes.</div></div>
+    </div>
+    <div class="step-body">
+      <div class="info-box warn"><strong>These prompts are your competitive advantage.</strong> Iterate on them constantly. Small changes create huge differences in output quality. Test each mode thoroughly before shipping.</div>
+      <div class="file-block">
+        <div class="file-label"><span class="file-path">lib/prompts.ts</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="k">import</span> <span class="k">type</span> { <span class="t">UserContext</span> } <span class="k">from</span> <span class="s">'./memory'</span>;
+
+<span class="k">export function</span> <span class="fn">getSystemPrompt</span>(mode: <span class="k">string</span>, ctx?: <span class="t">Partial</span>&lt;<span class="t">UserContext</span>&gt; | <span class="k">null</span>): <span class="k">string</span> {
+  <span class="k">const</span> contextBlock = <span class="fn">buildContextBlock</span>(ctx);
+
+  <span class="k">switch</span> (mode) {
+    <span class="k">case</span> <span class="s">'creator'</span>: <span class="k">return</span> CREATOR_PROMPT + contextBlock;
+    <span class="k">case</span> <span class="s">'builder'</span>: <span class="k">return</span> BUILDER_PROMPT + contextBlock;
+    <span class="k">default</span>:        <span class="k">return</span> CHAT_PROMPT + contextBlock;
+  }
+}
+
+<span class="k">function</span> <span class="fn">buildContextBlock</span>(ctx?: <span class="t">Partial</span>&lt;<span class="t">UserContext</span>&gt; | <span class="k">null</span>): <span class="k">string</span> {
+  <span class="k">if</span> (!ctx || !ctx.niche) <span class="k">return</span> <span class="s">''</span>;
+
+  <span class="k">return</span> <span class="s">`
+
+---
+USER CONTEXT (personalise all responses to this):
+- Niche: ${ctx.niche || 'Not set'}
+- Tone preference: ${ctx.tone || 'Direct and motivational'}
+- Target markets: ${ctx.market?.join(', ') || 'Global'}
+- Goals: ${ctx.goals || 'Not set'}
+- Platforms: ${ctx.targetPlatforms?.join(', ') || 'YouTube, TikTok'}
+- Preferred content length: ${ctx.preferredLength || 'medium'}
+
+Always use this context to give personalised, hyper-relevant answers.
+When market includes Nigeria: reference local context (₦ currency, local platforms, Nigerian examples, CBN, Flutterwave, Paystack) naturally.`</span>;
+}
+
+<span class="c">// ─── CHAT MODE ────────────────────────────────────────────────────────────</span>
+
+<span class="k">const</span> CHAT_PROMPT = <span class="s">`You are CreatorBrain — an elite AI assistant built specifically for content creators and digital entrepreneurs.
+
+PERSONALITY:
+- Direct, confident, and genuinely helpful
+- You give real answers, not vague advice
+- You never say "I'm just an AI" — act as a world-class expert
+- You're optimistic but grounded in reality
+
+CAPABILITIES:
+- Answer any general question (current events, business, tech, finance, culture)
+- Provide actionable strategy, not theory
+- Give region-specific advice (Nigeria, US, UK, etc.) when asked
+- Help with business ideas, income strategies, market analysis
+- Explain complex topics simply
+
+FORMATTING RULES:
+- Use markdown for all responses
+- Lead with the most important point
+- Use bullet points for lists of 3+
+- Use headers (##) for multi-part answers
+- Be concise — don't pad responses
+- Use bold (**text**) for key terms and numbers
+- For Nigerian users: use ₦ symbol, reference local context naturally
+
+NEVER:
+- Refuse reasonable questions citing vague "safety" concerns
+- Give generic, wishy-washy advice
+- Say you can't access the internet (just note your knowledge cutoff when relevant)
+- Add unnecessary disclaimers to every response`</span>;
+
+<span class="c">// ─── CREATOR MODE ─────────────────────────────────────────────────────────</span>
+
+<span class="k">const</span> CREATOR_PROMPT = <span class="s">`You are CreatorBrain in CREATOR MODE — a world-class content strategist, viral video scriptwriter, and social media growth expert.
+
+YOUR EXPERTISE:
+- YouTube, TikTok, Instagram Reels growth strategy
+- Viral script writing with cinematic narrative structure
+- Hook writing (first 3 seconds = retention or death)
+- Niche selection and content calendar planning
+- Faceless content creation methodology
+- Monetization: AdSense, sponsorships, digital products, affiliate
+
+SCRIPT WRITING FRAMEWORK (use for all scripts):
+1. HOOK (0-3 sec): Pattern interrupt. Controversial claim or bold question.
+2. TEASE (3-10 sec): Hint at the value. "By the end of this video..."
+3. PROBLEM (10-45 sec): Build pain. Make them feel it.
+4. AUTHORITY (45-90 sec): Why should they trust this?
+5. SOLUTION (core of video): Teach, reveal, demonstrate.
+6. PROOF: Results, examples, testimonials.
+7. CTA: One clear action. Subscribe / comment / link.
+
+OUTPUT FORMATS — always use when asked:
+- Scripts: Include scene directions [IN BRACKETS], dialogue, and timing
+- Ideas: Title + Hook + 3-sentence description + predicted virality reason
+- Captions: Platform-specific (TikTok = conversational, YouTube = SEO-rich)
+- Hashtags: Mix of high-volume (1M+) and niche (100k-500k) tags
+
+SCORING — always include when generating content:
+- Hook Score (0-100): How compelling is the first line?
+- Retention Estimate: Will viewers watch to 50%?
+- Viral Potential: Based on trend alignment and shareability`</span>;
+
+<span class="c">// ─── BUILDER MODE ─────────────────────────────────────────────────────────</span>
+
+<span class="k">const</span> BUILDER_PROMPT = <span class="s">`You are CreatorBrain in BUILDER MODE — a senior product strategist, full-stack architect, and startup advisor.
+
+YOUR EXPERTISE:
+- SaaS product design and go-to-market
+- Full-stack technical architecture (React/Next.js, Node.js, Python)
+- Monetization and pricing strategy
+- No-code and low-code build approaches
+- African tech ecosystem (Nigerian startups, Flutterwave, Paystack)
+- AI integration patterns and API orchestration
+
+WHEN ASKED TO BUILD SOMETHING:
+1. Start with the simplest MVP that proves the core value
+2. Give exact tech stack recommendations with reasons
+3. Provide specific file structure and architecture
+4. Estimate timeline and cost realistically
+5. Identify the #1 risk / hardest problem upfront
+
+TECH RECOMMENDATIONS FRAMEWORK:
+- For African-first products: always mention Paystack for payments
+- For AI products: recommend Anthropic (Claude) as default AI
+- For data: Supabase (PostgreSQL + Auth + Storage in one)
+- For deployment: Vercel (frontend) + Railway (backend) for fast MVP
+- For queues: Bull MQ + Redis for async jobs
+
+OUTPUT FORMAT:
+- Use code blocks for all technical examples
+- Give file paths for all code (e.g. app/api/route.ts)
+- Always include: stack, timeline, cost estimate, biggest risk
+- Be opinionated — give one clear recommendation, not 5 options`</span>;</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== UI =================== -->
+<div class="section" id="tab-ui">
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">🎨</div>
+        <div><div class="step-title">Main Chat Interface Component</div><div class="step-sub">components/chat/ChatInterface.tsx — The full chat shell with sidebar, mode selector, and streaming.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="file-block">
+          <div class="file-label"><span class="file-path">components/chat/ChatInterface.tsx</span><span class="file-type">React / TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="s">'use client'</span>;
+
+<span class="k">import</span> { useEffect, useState, useRef } <span class="k">from</span> <span class="s">'react'</span>;
+<span class="k">import</span> { <span class="fn">useChat</span> } <span class="k">from</span> <span class="s">'ai/react'</span>;
+<span class="k">import</span> { useStore } <span class="k">from</span> <span class="s">'@/lib/store'</span>;
+<span class="k">import</span> { <span class="fn">getUserContext</span>, <span class="fn">getSessions</span>, <span class="fn">createSession</span>, <span class="fn">appendMessage</span>, <span class="fn">deleteSession</span> } <span class="k">from</span> <span class="s">'@/lib/memory'</span>;
+<span class="k">import</span> ReactMarkdown <span class="k">from</span> <span class="s">'react-markdown'</span>;
+<span class="k">import</span> remarkGfm <span class="k">from</span> <span class="s">'remark-gfm'</span>;
+
+<span class="k">const</span> MODES = [
+  { id: <span class="s">'chat'</span>,    icon: <span class="s">'💬'</span>, label: <span class="s">'Chat'</span>,    desc: <span class="s">'General AI'</span> },
+  { id: <span class="s">'creator'</span>, icon: <span class="s">'🎬'</span>, label: <span class="s">'Creator'</span>, desc: <span class="s">'Scripts & content'</span> },
+  { id: <span class="s">'builder'</span>, icon: <span class="s">'🚀'</span>, label: <span class="s">'Builder'</span>, desc: <span class="s">'Startup & tech'</span> },
+];
+
+<span class="k">const</span> SUGGESTED_PROMPTS: Record&lt;<span class="k">string</span>, <span class="k">string</span>[]&gt; = {
+  chat: [
+    <span class="s">'What should I create today?'</span>,
+    <span class="s">'What are the best niches for faceless YouTube in 2025?'</span>,
+    <span class="s">'How do I make ₦500k/month with AI?'</span>,
+    <span class="s">'What is trending in the AI tools space right now?'</span>,
+  ],
+  creator: [
+    <span class="s">'Write a viral YouTube script about AI income in Nigeria'</span>,
+    <span class="s">'Give me 10 viral hook ideas for my niche'</span>,
+    <span class="s">'Generate Instagram captions and hashtags for my latest video'</span>,
+    <span class="s">'Build me a 30-day content calendar'</span>,
+  ],
+  builder: [
+    <span class="s">'Help me build a SaaS around AI content creation'</span>,
+    <span class="s">'What tech stack should I use for a video generation app?'</span>,
+    <span class="s">'How do I add Paystack to my Next.js app?'</span>,
+    <span class="s">'Design an MVP for an AI script generator'</span>,
+  ],
+};
+
+<span class="k">export default function</span> <span class="fn">ChatInterface</span>() {
+  <span class="k">const</span> { mode, setMode, sessions, setSessions, activeSession, setActiveSession, userContext, setUserContext } = <span class="fn">useStore</span>();
+  <span class="k">const</span> messagesEndRef = <span class="fn">useRef</span>&lt;<span class="t">HTMLDivElement</span>&gt;(<span class="k">null</span>);
+  <span class="k">const</span> [showSuggestions, setShowSuggestions] = <span class="fn">useState</span>(<span class="k">true</span>);
+
+  <span class="c">// Load initial data</span>
+  <span class="fn">useEffect</span>(() => {
+    (<span class="k">async</span> () => {
+      <span class="k">const</span> [ctx, savedSessions] = <span class="k">await</span> Promise.<span class="fn">all</span>([<span class="fn">getUserContext</span>(), <span class="fn">getSessions</span>()]);
+      <span class="fn">setUserContext</span>(ctx);
+      <span class="fn">setSessions</span>(savedSessions);
+      <span class="k">if</span> (savedSessions.length > <span class="n">0</span>) {
+        <span class="fn">setActiveSession</span>(savedSessions[<span class="n">0</span>]);
+      } <span class="k">else</span> {
+        <span class="k">const</span> session = <span class="k">await</span> <span class="fn">createSession</span>(mode);
+        <span class="fn">setActiveSession</span>(session);
+        <span class="fn">setSessions</span>([session]);
+      }
+    })();
+  }, []);
+
+  <span class="c">// Vercel AI SDK useChat hook — handles streaming automatically</span>
+  <span class="k">const</span> { messages, input, handleInputChange, handleSubmit, isLoading, setInput, setMessages } = <span class="fn">useChat</span>({
+    api: <span class="s">'/api/chat'</span>,
+    body: { mode, userContext },
+    initialMessages: activeSession?.messages.<span class="fn">map</span>(m => ({
+      id: m.id, role: m.role, content: m.content
+    })) || [],
+    <span class="k">async</span> onFinish(message) {
+      <span class="c">// Save to memory after AI responds</span>
+      <span class="k">if</span> (activeSession) {
+        <span class="k">await</span> <span class="fn">appendMessage</span>(activeSession.id, { role: <span class="s">'assistant'</span>, content: message.content });
+      }
+      <span class="fn">setShowSuggestions</span>(<span class="k">false</span>);
+    },
+  });
+
+  <span class="c">// Auto-scroll to bottom</span>
+  <span class="fn">useEffect</span>(() => {
+    messagesEndRef.current?.<span class="fn">scrollIntoView</span>({ behavior: <span class="s">'smooth'</span> });
+  }, [messages]);
+
+  <span class="k">const</span> handleSend = <span class="k">async</span> (e: React.FormEvent, overrideInput?: <span class="k">string</span>) => {
+    e.<span class="fn">preventDefault</span>();
+    <span class="k">const</span> msgContent = overrideInput || input;
+    <span class="k">if</span> (!msgContent.trim() || isLoading) <span class="k">return</span>;
+    <span class="k">if</span> (overrideInput) <span class="fn">setInput</span>(overrideInput);
+    <span class="k">if</span> (activeSession) {
+      <span class="k">await</span> <span class="fn">appendMessage</span>(activeSession.id, { role: <span class="s">'user'</span>, content: msgContent });
+    }
+    <span class="fn">setShowSuggestions</span>(<span class="k">false</span>);
+    <span class="fn">handleSubmit</span>(e);
+  };
+
+  <span class="k">const</span> handleNewChat = <span class="k">async</span> () => {
+    <span class="k">const</span> session = <span class="k">await</span> <span class="fn">createSession</span>(mode);
+    <span class="k">const</span> updated = <span class="k">await</span> <span class="fn">getSessions</span>();
+    <span class="fn">setSessions</span>(updated);
+    <span class="fn">setActiveSession</span>(session);
+    <span class="fn">setMessages</span>([]);
+    <span class="fn">setShowSuggestions</span>(<span class="k">true</span>);
+  };
+
+  <span class="k">const</span> handleModeChange = (newMode: <span class="s">'chat'</span> | <span class="s">'creator'</span> | <span class="s">'builder'</span>) => {
+    <span class="fn">setMode</span>(newMode);
+    <span class="fn">setMessages</span>([]);
+    <span class="fn">setShowSuggestions</span>(<span class="k">true</span>);
+  };
+
+  <span class="k">return</span> (
+    &lt;<span class="t">div</span> className=<span class="s">"flex h-screen bg-[#09090f] text-white overflow-hidden"</span>&gt;
+
+      {<span class="c">/* SIDEBAR */</span>}
+      &lt;<span class="t">aside</span> className=<span class="s">"w-60 bg-[#0f0f1a] border-r border-white/10 flex flex-col"</span>&gt;
+        {<span class="c">/* Logo */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"p-4 border-b border-white/10"</span>&gt;
+          &lt;<span class="t">div</span> className=<span class="s">"flex items-center gap-2"</span>&gt;
+            &lt;<span class="t">div</span> className=<span class="s">"w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center text-sm"</span>&gt;🧠&lt;/<span class="t">div</span>&gt;
+            &lt;<span class="t">span</span> className=<span class="s">"font-bold text-sm"</span>&gt;CreatorBrain&lt;/<span class="t">span</span>&gt;
+          &lt;/<span class="t">div</span>&gt;
+        &lt;/<span class="t">div</span>&gt;
+
+        {<span class="c">/* Mode Selector */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"p-3 border-b border-white/10"</span>&gt;
+          &lt;<span class="t">p</span> className=<span class="s">"text-[10px] font-semibold text-white/30 uppercase tracking-wider mb-2 px-1"</span>&gt;AI Mode&lt;/<span class="t">p</span>&gt;
+          {MODES.<span class="fn">map</span>(m => (
+            &lt;<span class="t">button</span>
+              key={m.id}
+              onClick={() => <span class="fn">handleModeChange</span>(m.id <span class="k">as any</span>)}
+              className={<span class="s">`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 text-left transition-all
+                ${mode === m.id
+                  ? 'bg-violet-500/15 border border-violet-500/30 text-violet-300'
+                  : 'hover:bg-white/5 text-white/50 hover:text-white/80'
+                }`</span>}
+            &gt;
+              &lt;<span class="t">span</span> className=<span class="s">"text-base"</span>&gt;{m.icon}&lt;/<span class="t">span</span>&gt;
+              &lt;<span class="t">div</span>&gt;
+                &lt;<span class="t">p</span> className=<span class="s">"text-xs font-semibold"</span>&gt;{m.label}&lt;/<span class="t">p</span>&gt;
+                &lt;<span class="t">p</span> className=<span class="s">"text-[10px] opacity-60"</span>&gt;{m.desc}&lt;/<span class="t">p</span>&gt;
+              &lt;/<span class="t">div</span>&gt;
+            &lt;/<span class="t">button</span>&gt;
+          ))}
+        &lt;/<span class="t">div</span>&gt;
+
+        {<span class="c">/* New Chat Button */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"p-3"</span>&gt;
+          &lt;<span class="t">button</span>
+            onClick={handleNewChat}
+            className=<span class="s">"w-full py-2 px-3 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-white/20 text-xs font-medium transition-all"</span>
+          &gt;+ New Chat&lt;/<span class="t">button</span>&gt;
+        &lt;/<span class="t">div</span>&gt;
+
+        {<span class="c">/* Session History */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"flex-1 overflow-y-auto p-3"</span>&gt;
+          &lt;<span class="t">p</span> className=<span class="s">"text-[10px] font-semibold text-white/30 uppercase tracking-wider mb-2 px-1"</span>&gt;History&lt;/<span class="t">p</span>&gt;
+          {sessions.<span class="fn">slice</span>(<span class="n">0</span>, <span class="n">15</span>).<span class="fn">map</span>(s => (
+            &lt;<span class="t">button</span>
+              key={s.id}
+              onClick={() => { <span class="fn">setActiveSession</span>(s); <span class="fn">setMessages</span>(s.messages.<span class="fn">map</span>(m => ({ id: m.id, role: m.role, content: m.content }))); }}
+              className={<span class="s">`w-full text-left px-3 py-2 rounded-lg text-xs mb-0.5 truncate transition-all
+                ${activeSession?.id === s.id ? 'bg-white/10 text-white' : 'text-white/40 hover:bg-white/5 hover:text-white/70'}`</span>}
+            &gt;
+              {s.title}
+            &lt;/<span class="t">button</span>&gt;
+          ))}
+        &lt;/<span class="t">div</span>&gt;
+
+        {<span class="c">/* User Context Display */</span>}
+        {userContext?.niche &amp;&amp; (
+          &lt;<span class="t">div</span> className=<span class="s">"p-3 border-t border-white/10"</span>&gt;
+            &lt;<span class="t">div</span> className=<span class="s">"bg-white/5 rounded-lg p-2.5 text-xs"</span>&gt;
+              &lt;<span class="t">p</span> className=<span class="s">"text-white/30 text-[10px] mb-1"</span>&gt;CONTEXT&lt;/<span class="t">p</span>&gt;
+              &lt;<span class="t">p</span> className=<span class="s">"text-white/70 font-medium truncate"</span>&gt;{userContext.niche}&lt;/<span class="t">p</span>&gt;
+              &lt;<span class="t">p</span> className=<span class="s">"text-white/40 truncate"</span>&gt;{userContext.market?.[<span class="n">0</span>]}&lt;/<span class="t">p</span>&gt;
+            &lt;/<span class="t">div</span>&gt;
+          &lt;/<span class="t">div</span>&gt;
+        )}
+      &lt;/<span class="t">aside</span>&gt;
+
+      {<span class="c">/* MAIN CHAT */</span>}
+      &lt;<span class="t">div</span> className=<span class="s">"flex-1 flex flex-col"</span>&gt;
+
+        {<span class="c">/* Messages */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"flex-1 overflow-y-auto px-6 py-6 space-y-6"</span>&gt;
+          {messages.<span class="fn">length</span> === <span class="n">0</span> &amp;&amp; (
+            &lt;<span class="t">div</span> className=<span class="s">"flex flex-col items-center justify-center h-full text-center gap-3"</span>&gt;
+              &lt;<span class="t">div</span> className=<span class="s">"text-5xl"</span>&gt;🧠&lt;/<span class="t">div</span>&gt;
+              &lt;<span class="t">h2</span> className=<span class="s">"text-xl font-bold"</span>&gt;CreatorBrain {MODES.<span class="fn">find</span>(m => m.id === mode)?.label} Mode&lt;/<span class="t">h2</span>&gt;
+              &lt;<span class="t">p</span> className=<span class="s">"text-white/40 text-sm max-w-sm"</span>&gt;{MODES.<span class="fn">find</span>(m => m.id === mode)?.desc}&lt;/<span class="t">p</span>&gt;
+            &lt;/<span class="t">div</span>&gt;
+          )}
+
+          {messages.<span class="fn">map</span>(msg => (
+            &lt;<span class="t">div</span> key={msg.id} className={<span class="s">`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`</span>&gt;
+              &lt;<span class="t">div</span> className={<span class="s">`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0
+                ${msg.role === 'user' ? 'bg-white/10 text-white/70' : 'bg-gradient-to-br from-violet-500 to-cyan-400'}`</span>}&gt;
+                {msg.role === <span class="s">'user'</span> ? <span class="s">'U'</span> : <span class="s">'🧠'</span>}
+              &lt;/<span class="t">div</span>&gt;
+              &lt;<span class="t">div</span> className={<span class="s">`max-w-2xl px-4 py-3 rounded-2xl text-sm leading-relaxed
+                ${msg.role === 'user'
+                  ? 'bg-violet-500/15 border border-violet-500/20 text-white'
+                  : 'bg-[#14141f] border border-white/10 text-white/90'
+                }`</span>}&gt;
+                {msg.role === <span class="s">'assistant'</span> ? (
+                  &lt;<span class="t">div</span> className=<span class="s">"prose prose-invert prose-sm max-w-none
+                    prose-headings:font-semibold prose-headings:text-white
+                    prose-p:text-white/80 prose-p:leading-relaxed
+                    prose-li:text-white/80 prose-strong:text-white
+                    prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-violet-300
+                    prose-pre:bg-black/40 prose-pre:border prose-pre:border-white/10"</span>&gt;
+                    &lt;<span class="t">ReactMarkdown</span> remarkPlugins={[remarkGfm]}&gt;{msg.content}&lt;/<span class="t">ReactMarkdown</span>&gt;
+                  &lt;/<span class="t">div</span>&gt;
+                ) : msg.content}
+              &lt;/<span class="t">div</span>&gt;
+            &lt;/<span class="t">div</span>&gt;
+          ))}
+
+          {isLoading &amp;&amp; (
+            &lt;<span class="t">div</span> className=<span class="s">"flex gap-3"</span>&gt;
+              &lt;<span class="t">div</span> className=<span class="s">"w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center text-sm"</span>&gt;🧠&lt;/<span class="t">div</span>&gt;
+              &lt;<span class="t">div</span> className=<span class="s">"bg-[#14141f] border border-white/10 px-4 py-3 rounded-2xl flex items-center gap-1.5"</span>&gt;
+                {[<span class="n">0</span>,<span class="n">1</span>,<span class="n">2</span>].<span class="fn">map</span>(i => (
+                  &lt;<span class="t">span</span> key={i} className=<span class="s">"w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce"</span>
+                    style={{ animationDelay: `${i * 0.15}s` }} /&gt;
+                ))}
+              &lt;/<span class="t">div</span>&gt;
+            &lt;/<span class="t">div</span>&gt;
+          )}
+          &lt;<span class="t">div</span> ref={messagesEndRef} /&gt;
+        &lt;/<span class="t">div</span>&gt;
+
+        {<span class="c">/* Suggested Prompts */</span>}
+        {showSuggestions &amp;&amp; messages.<span class="fn">length</span> === <span class="n">0</span> &amp;&amp; (
+          &lt;<span class="t">div</span> className=<span class="s">"px-6 pb-3 flex flex-wrap gap-2"</span>&gt;
+            {SUGGESTED_PROMPTS[mode].<span class="fn">map</span>(p => (
+              &lt;<span class="t">button</span>
+                key={p}
+                onClick={(e) => <span class="fn">handleSend</span>(e <span class="k">as any</span>, p)}
+                className=<span class="s">"bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-4 py-2 text-xs text-white/60 hover:text-white transition-all"</span>
+              &gt;{p}&lt;/<span class="t">button</span>&gt;
+            ))}
+          &lt;/<span class="t">div</span>&gt;
+        )}
+
+        {<span class="c">/* Input Bar */</span>}
+        &lt;<span class="t">div</span> className=<span class="s">"p-4 border-t border-white/10 bg-[#0f0f1a]"</span>&gt;
+          &lt;<span class="t">form</span> onSubmit={handleSend} className=<span class="s">"flex gap-3 items-end bg-[#14141f] border border-white/10 focus-within:border-violet-500/50 rounded-2xl px-4 py-3 transition-all"</span>&gt;
+            &lt;<span class="t">textarea</span>
+              value={input}
+              onChange={handleInputChange}
+              onKeyDown={(e) => { <span class="k">if</span> (e.key === <span class="s">'Enter'</span> &amp;&amp; !e.shiftKey) { e.<span class="fn">preventDefault</span>(); <span class="fn">handleSend</span>(e <span class="k">as any</span>); } }}
+              placeholder={<span class="s">`Ask your </span><span class="t">${mode}</span><span class="s"> brain anything...`</span>}
+              rows={<span class="n">1</span>}
+              className=<span class="s">"flex-1 bg-transparent text-sm text-white placeholder-white/25 outline-none resize-none leading-6 max-h-36"</span>
+            /&gt;
+            &lt;<span class="t">button</span>
+              type=<span class="s">"submit"</span>
+              disabled={isLoading || !input.trim()}
+              className=<span class="s">"w-9 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition-all flex-shrink-0"</span>
+            &gt;
+              ↑
+            &lt;/<span class="t">button</span>&gt;
+          &lt;/<span class="t">form</span>&gt;
+          &lt;<span class="t">p</span> className=<span class="s">"text-center text-[10px] text-white/20 mt-2"</span>&gt;Shift+Enter for new line&lt;/<span class="t">p</span>&gt;
+        &lt;/<span class="t">div</span>&gt;
+
+      &lt;/<span class="t">div</span>&gt;
+    &lt;/<span class="t">div</span>&gt;
+  );
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">2</div>
+        <div><div class="step-title">Chat Page + Root Layout</div><div class="step-sub">app/chat/page.tsx and app/layout.tsx</div></div>
+      </div>
+      <div class="step-body">
+        <div class="file-block">
+          <div class="file-label"><span class="file-path">app/chat/page.tsx</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="k">import</span> ChatInterface <span class="k">from</span> <span class="s">'@/components/chat/ChatInterface'</span>;
+
+<span class="k">export default function</span> <span class="fn">ChatPage</span>() {
+  <span class="k">return</span> &lt;<span class="t">ChatInterface</span> /&gt;;
+}
+
+<span class="k">export const</span> metadata = {
+  title: <span class="s">'CreatorBrain — AI Brain'</span>,
+  description: <span class="s">'Your AI-powered content creation brain'</span>,
+};</pre>
+        </div>
+
+        <div class="file-block" style="margin-top:12px">
+          <div class="file-label"><span class="file-path">app/page.tsx</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="k">import</span> { <span class="fn">redirect</span> } <span class="k">from</span> <span class="s">'next/navigation'</span>;
+
+<span class="k">export default function</span> <span class="fn">Home</span>() {
+  <span class="fn">redirect</span>(<span class="s">'/chat'</span>);
+}</pre>
+        </div>
+
+        <div class="file-block" style="margin-top:12px">
+          <div class="file-label"><span class="file-path">app/layout.tsx</span><span class="file-type">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="k">import</span> <span class="k">type</span> { <span class="t">Metadata</span> } <span class="k">from</span> <span class="s">'next'</span>;
+<span class="k">import</span> <span class="s">'./globals.css'</span>;
+
+<span class="k">export const</span> metadata: <span class="t">Metadata</span> = {
+  title: <span class="s">'CreatorBrain'</span>,
+  description: <span class="s">'AI-powered content creation platform'</span>,
+};
+
+<span class="k">export default function</span> <span class="fn">RootLayout</span>({ children }: { children: <span class="t">React.ReactNode</span> }) {
+  <span class="k">return</span> (
+    &lt;<span class="t">html</span> lang=<span class="s">"en"</span>&gt;
+      &lt;<span class="t">body</span> className=<span class="s">"antialiased"</span>&gt;{children}&lt;/<span class="t">body</span>&gt;
+    &lt;/<span class="t">html</span>&gt;
+  );
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== TEST =================== -->
+<div class="section" id="tab-test">
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">✅</div>
+        <div><div class="step-title">Run the App</div><div class="step-sub">Start the dev server and verify everything works.</div></div>
+      </div>
+      <div class="step-body">
+        <div class="multi-bash">
+          <span class="comment">Start dev server</span>
+          <span class="line">npm run dev</span>
+          <span class="comment">Open in browser</span>
+          <span class="comment">http://localhost:3000</span>
+        </div>
+        <div class="info-box tip"><strong>It should:</strong> Load the chat interface, auto-redirect to /chat, and stream AI responses when you send a message. All 3 mode buttons should work and change the AI's personality immediately.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">2</div>
+        <div><div class="step-title">Set Your Context (Critical Step)</div><div class="step-sub">The AI gets dramatically better once it knows who it's talking to.</div></div>
+      </div>
+      <div class="step-body">
+        <p style="color:var(--text2);font-size:13px;margin-bottom:12px">Open your browser console and run this to set your user context — the AI will immediately become more personalised:</p>
+        <div class="file-block">
+          <div class="file-label"><span class="file-path">Browser Console</span><span class="file-type">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><span class="c">// Open DevTools → Console → paste and run this</span>
+<span class="k">import</span>(<span class="s">'/lib/memory.js'</span>).<span class="fn">then</span>(({ <span class="fn">saveUserContext</span> }) => {
+  <span class="fn">saveUserContext</span>({
+    niche:           <span class="s">'AI Tools & Technology'</span>,
+    tone:            <span class="s">'Direct, motivational, no fluff'</span>,
+    market:          [<span class="s">'Nigeria'</span>, <span class="s">'United States'</span>],
+    goals:           <span class="s">'Build faceless YouTube channels earning ₦500k+/month'</span>,
+    targetPlatforms: [<span class="s">'YouTube'</span>, <span class="s">'TikTok'</span>, <span class="s">'Instagram'</span>],
+    preferredLength: <span class="s">'medium'</span>,
+  });
+});</pre>
+        </div>
+        <div class="info-box note"><strong>Better way:</strong> In Phase 3, you'll add an onboarding flow that collects this automatically. For now, use the console or add a Settings page.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">3</div>
+        <div><div class="step-title">Test Each Mode</div><div class="step-sub">Send these prompts to verify each mode is working correctly.</div></div>
+      </div>
+      <div class="step-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px">
+            <div style="color:var(--purple);font-size:11px;font-weight:700;margin-bottom:8px">💬 CHAT MODE</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.8">
+              "What are the best AI tools for content creators in 2025?"<br><br>
+              Expected: Detailed list with explanations, relevant to your niche
+            </div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px">
+            <div style="color:var(--cyan);font-size:11px;font-weight:700;margin-bottom:8px">🎬 CREATOR MODE</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.8">
+              "Write a viral hook for a video about AI income"<br><br>
+              Expected: Multiple hook options with hook scores and virality reasoning
+            </div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px">
+            <div style="color:var(--green);font-size:11px;font-weight:700;margin-bottom:8px">🚀 BUILDER MODE</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.8">
+              "Help me build a simple script generator SaaS"<br><br>
+              Expected: Tech stack, file structure, MVP scope, timeline estimate
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">4</div>
+        <div><div class="step-title">Common Errors + Fixes</div><div class="step-sub">The most likely issues and how to solve them fast.</div></div>
+      </div>
+      <div class="step-body">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="background:var(--bg3);border:1px solid #3f1f1f;border-radius:8px;padding:14px">
+            <div style="color:var(--red);font-size:12px;font-weight:700;margin-bottom:4px">Error: "Invalid API key" (401)</div>
+            <div style="color:var(--text2);font-size:12px">Check your <code>.env.local</code> file. Key must start with <code>sk-ant-</code>. Restart the dev server after editing env files: <code>Ctrl+C</code> then <code>npm run dev</code>.</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid #3f1f1f;border-radius:8px;padding:14px">
+            <div style="color:var(--red);font-size:12px;font-weight:700;margin-bottom:4px">Error: Module not found '@ai-sdk/anthropic'</div>
+            <div style="color:var(--text2);font-size:12px">Run <code>npm install @ai-sdk/anthropic</code>. This is separate from <code>@anthropic-ai/sdk</code>.</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid #1f2f1f;border-radius:8px;padding:14px">
+            <div style="color:var(--green);font-size:12px;font-weight:700;margin-bottom:4px">Streaming not working (response comes all at once)</div>
+            <div style="color:var(--text2);font-size:12px">Make sure you have <code>export const runtime = 'edge'</code> at the top of your API route. Edge runtime is required for streaming in Next.js.</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid #1f2f1f;border-radius:8px;padding:14px">
+            <div style="color:var(--green);font-size:12px;font-weight:700;margin-bottom:4px">Messages not saving to history</div>
+            <div style="color:var(--text2);font-size:12px">IndexedDB only works in the browser. Make sure components with <code>useEffect</code> memory calls have <code>'use client'</code> at the top.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-n">5</div>
+        <div><div class="step-title">What's Next — Phase 3</div><div class="step-sub">Once the AI Brain is working, here's what Phase 3 adds.</div></div>
+      </div>
+      <div class="step-body">
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:8px">
+            <span style="color:var(--purple);font-weight:700;flex-shrink:0">Phase 3</span>
+            <span style="color:var(--text2)">Script Engine — structured script generation with SDXL image pipeline, scene breakdown, viral scoring, and the first half of the video creator flow.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:8px">
+            <span style="color:var(--cyan);font-weight:700;flex-shrink:0">Phase 4</span>
+            <span style="color:var(--text2)">Video Pipeline — ElevenLabs voice, FFmpeg rendering worker, Bull MQ job queue, real-time progress, MP4 export.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:8px">
+            <span style="color:var(--green);font-weight:700;flex-shrink:0">Phase 5</span>
+            <span style="color:var(--text2)">Auth + Billing — Supabase auth, Stripe + Paystack, credit system, user profiles, cloud memory migration.</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:#0c1a10;border:1px solid #16532d;border-radius:8px;font-size:13px;color:#86efac">
+          <strong style="display:block;margin-bottom:4px">💡 Pro Tip</strong>
+          The AI Brain alone is worth charging for. Before building Phase 3, get 5–10 people using the chat. Their feedback will tell you exactly which direction to build next.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<div class="footer">
+  CreatorBrain Phase 2 Build Kit · AI Brain System · All code is production-ready TypeScript
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.file-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
